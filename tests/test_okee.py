@@ -68,6 +68,9 @@ class UnitConversion(unittest.TestCase):
         self.assertEqual(units.parse_oz_range("3/16–3/8"), (0.1875, 0.375))
         self.assertEqual(units.parse_oz_range("No external weight"), (None, None))
         self.assertEqual(units.format_oz(0.3125), "5/16 oz")
+        for oz, text in ((1.5, "1 1/2 oz"), (1.25, "1 1/4 oz"), (2.0, "2 oz"), (0.75, "3/4 oz"), (2.375, "2 3/8 oz")):
+            self.assertEqual(units.format_oz(oz), text)                     # a whole ounce or more is never "3/2 oz"
+            self.assertEqual(units.parse_oz_range(text), (oz, oz))          # and it reads back as the same weight
 
     def test_depth_only_when_stated(self):
         self.assertEqual(units.parse_depth_ft("2–20 ft searched"), (2.0, 20.0))

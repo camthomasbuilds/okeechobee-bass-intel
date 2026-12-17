@@ -66,14 +66,14 @@ def parse_oz_range(value):
 
 
 def format_oz(oz):
-    """0.375 -> '3/8 oz'. None -> None."""
+    """0.375 -> '3/8 oz'; 1.5 -> '1 1/2 oz'. None -> None."""
     if oz is None:
         return None
     for den in (1, 2, 4, 8, 16, 32):
         num = oz * den
         if abs(num - round(num)) < 1e-6 and round(num) > 0:
-            num = int(round(num))
-            return f"{num} oz" if den == 1 else f"{num}/{den} oz"
+            whole, num = divmod(int(round(num)), den)
+            return f"{whole} oz" if not num else f"{whole} {num}/{den} oz" if whole else f"{num}/{den} oz"
     return f"{oz:.2f} oz"
 
 
