@@ -80,6 +80,13 @@ CREATE TABLE IF NOT EXISTS my_tournaments (
 -- What the user owns. Used only to check a plan against the box; never evidence.
 CREATE TABLE IF NOT EXISTS my_tackle (
   id INTEGER PRIMARY KEY, bait TEXT NOT NULL, color TEXT, weight_oz REAL, technique TEXT, created_at TEXT);
+-- The user's seven rods and what is tied on each for one tournament. Their own choices: never evidence, never ranked.
+CREATE TABLE IF NOT EXISTS my_rods (
+  slot INTEGER PRIMARY KEY CHECK(slot BETWEEN 1 AND 7), name TEXT, rod_length TEXT, power TEXT, action TEXT, reel TEXT,
+  gear_ratio TEXT, line_type TEXT, line_lb REAL, techniques TEXT, notes TEXT, updated_at TEXT);
+CREATE TABLE IF NOT EXISTS my_lineups (
+  tournament_id INTEGER NOT NULL, slot INTEGER NOT NULL CHECK(slot BETWEEN 1 AND 7), technique TEXT, bait TEXT, color TEXT,
+  weight TEXT, notes TEXT, source TEXT, updated_at TEXT, PRIMARY KEY(tournament_id, slot));
 -- One saved look at a tournament's forecast and plan per day, so changes can be flagged.
 CREATE TABLE IF NOT EXISTS plan_snapshots (
   id INTEGER PRIMARY KEY, tournament_id INTEGER NOT NULL, taken_on TEXT NOT NULL, taken_at TEXT,

@@ -1115,5 +1115,63 @@ class OnTheWater(Base):
         self.assertEqual(holdup.Q, 0.10)
 
 
+class Setups(Base):
+    def tour(self):
+        self.con.execute("INSERT INTO my_tournaments(date,name,created_at) VALUES('2027-01-09','Club day','x')")
+        self.con.commit()
+        return self.one("SELECT id FROM my_tournaments")[0]
+
+    def test_rods_round_trip(self):
+        from okee import setups
+        setups.save_rod(self.con, 3, {"name": "7'3 MH flipping", "line_type": "Braid", "line_lb": "65", "techniques": ["Flipping and pitching"]})
+        rods = setups.rods(self.con)
+        self.assertEqual([r["slot"] for r in rods], [1, 2, 3, 4, 5, 6, 7])
+        self.assertEqual((rods[2]["name"], rods[2]["line_lb"], rods[2]["techniques"]), ("7'3 MH flipping", 65.0, ["Flipping and pitching"]))
+        self.assertIsNone(rods[0]["name"])
+        self.assertEqual(rods[0]["techniques"], [])
+        setups.save_rod(self.con, 3, {"name": " ", "line_lb": ""})
+        self.assertIsNone(setups.rods(self.con)[2]["name"])
+        self.assertEqual(self.count("my_rods"), 0)
+        for bad in (0, 8, "x"):
+            with self.assertRaises(ValueError):
+                setups.save_rod(self.con, bad, {"name": "a"})
+        with self.assertRaises(ValueError):
+            setups.save_rod(self.con, 1, {"name": "a", "line_lb": "heavy"})
+
+    def test_lineup_round_trip_and_bad_tournament(self):
+        from okee import setups
+        tid = self.tour()
+        setups.save_rod(self.con, 2, {"name": "Jig rod"})
+        setups.save_lineup(self.con, tid, [{"slot": 2, "technique": "Bladed jig", "bait": "ChatterBait", "color": "Black and blue", "weight": "1/2 oz"},
+                                           {"slot": 5, "bait": "Speed Worm"}, {"slot": 6, "bait": "  "}])
+        rows = setups.lineup(self.con, tid)
+        self.assertEqual(len(rows), 7)
+        self.assertEqual((rows[1]["bait"], rows[1]["source"], rows[1]["rod"]["name"]), ("ChatterBait", "yours", "Jig rod"))
+        self.assertEqual(rows[4]["bait"], "Speed Worm")
+        self.assertIsNone(rows[5]["bait"])
+        self.assertEqual(self.count("my_lineups"), 2)
+        setups.save_lineup(self.con, tid, [{"slot": 1, "bait": "Frog"}])           # a save replaces the lineup
+        self.assertEqual(self.count("my_lineups"), 1)
+        with self.assertRaises(ValueError):
+            setups.save_lineup(self.con, 999, [{"slot": 1, "bait": "Frog"}])
+        with self.assertRaises(ValueError):
+            setups.save_lineup(self.con, tid, [{"slot": 9, "bait": "Frog"}])
+        self.assertEqual(self.count("my_lineups"), 1)
+
+    def test_suggest_matches_marked_rods(self):
+        from okee import setups
+        setups.save_rod(self.con, 2, {"name": "a", "techniques": ["Bladed jig"]})
+        setups.save_rod(self.con, 5, {"name": "b", "techniques": ["Flipping and pitching"]})
+        picks = [{"technique": "Flipping and pitching", "bait": "Creature", "color": None, "weight": "1 oz"},
+                 {"technique": "Swimming worm", "bait": "Speed Worm", "color": "Junebug", "weight": None},
+                 {"technique": "Bladed jig", "bait": "ChatterBait", "color": None, "weight": None}]
+        got = setups.suggest(setups.rods(self.con), picks)
+        self.assertEqual([r.get("technique") for r in got], ["Swimming worm", "Bladed jig", None, None, "Flipping and pitching", None, None])
+        self.assertEqual(got[4]["source"], "game plan suggestion")
+        self.assertIsNone(got[0]["weight"])                                        # nothing invented
+        plain = setups.suggest(setups.rods(db.connect(os.path.join(self.tmp, "u.db"))), picks)
+        self.assertEqual([r.get("technique") for r in plain][:4], ["Flipping and pitching", "Swimming worm", "Bladed jig", None])
+
+
 if __name__ == "__main__":
     unittest.main()
