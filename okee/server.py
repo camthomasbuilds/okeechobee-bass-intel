@@ -159,7 +159,10 @@ def api(con, path, q, body=None):
     if path == "/api/rods":
         from . import setups
         if body is not None:
-            setups.save_rod(con, body.get("slot"), body)
+            if "rods" in body:
+                setups.save_rods(con, body["rods"])
+            else:
+                setups.save_rod(con, body.get("slot"), body)
             return {"saved": True}
         return {"rods": setups.rods(con), "techniques": [n for n, _ in analysis.TECHNIQUES]}
     if path == "/api/lineup":
@@ -255,8 +258,7 @@ def api(con, path, q, body=None):
         sched = db.rows(con, "SELECT event_id, tournament, trail, start_date, format FROM events WHERE occurrence_status='scheduled' AND start_date>=? ORDER BY start_date", (today.isoformat(),))
         have = {(m["date"], m["trail"]) for m in mine_rows}
         return {"today": today.isoformat(), "refreshed": refreshed,
-                "upcoming": [dict(mine.card(con, dict(m), today, box), lineup_count=con.execute("SELECT count(*) FROM my_lineups WHERE tournament_id=?", (m["id"],)).fetchone()[0])
-                             for m in mine_rows if m["date"] >= today.isoformat()],
+                "upcoming": [dict(c, lineup_count=len(c["my_lineup"])) for c in (mine.card(con, dict(m), today, box) for m in mine_rows if m["date"] >= today.isoformat())],
                 "passed": [dict(m, debriefed=bool(con.execute("SELECT 1 FROM my_debriefs WHERE tournament_id=?", (m["id"],)).fetchone()))
                            for m in mine_rows if m["date"] < today.isoformat()],
                 "suggestions": [s for s in sched if (s["start_date"], s["trail"]) not in have],

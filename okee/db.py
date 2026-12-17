@@ -86,7 +86,7 @@ CREATE TABLE IF NOT EXISTS my_rods (
   gear_ratio TEXT, line_type TEXT, line_lb REAL, techniques TEXT, notes TEXT, updated_at TEXT);
 CREATE TABLE IF NOT EXISTS my_lineups (
   tournament_id INTEGER NOT NULL, slot INTEGER NOT NULL CHECK(slot BETWEEN 1 AND 7), technique TEXT, bait TEXT, color TEXT,
-  weight TEXT, notes TEXT, source TEXT, updated_at TEXT, PRIMARY KEY(tournament_id, slot));
+  weight TEXT, notes TEXT, updated_at TEXT, PRIMARY KEY(tournament_id, slot));
 -- One saved look at a tournament's forecast and plan per day, so changes can be flagged.
 CREATE TABLE IF NOT EXISTS plan_snapshots (
   id INTEGER PRIMARY KEY, tournament_id INTEGER NOT NULL, taken_on TEXT NOT NULL, taken_at TEXT,
@@ -173,6 +173,8 @@ def connect(path=None):
     con.executescript(SCHEMA)
     if "boater" not in [r[1] for r in con.execute("PRAGMA table_info(my_tournaments)")]:
         con.execute("ALTER TABLE my_tournaments ADD COLUMN boater TEXT")
+    if "source" in [r[1] for r in con.execute("PRAGMA table_info(my_lineups)")]:     # never read: a saved row is always the user's
+        con.execute("ALTER TABLE my_lineups DROP COLUMN source")
     for item, detail in BACKLOG:
         con.execute("INSERT OR IGNORE INTO source_backlog(item, detail, created_at) VALUES (?,?,?)",
                     (item, detail, now_iso()))

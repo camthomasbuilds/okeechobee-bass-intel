@@ -1172,7 +1172,9 @@ class Setups(Base):
         self.assertEqual([r.get("technique") for r in got], ["Swimming worm", "Bladed jig", None, None, "Flipping and pitching", None, None])
         self.assertEqual(got[4]["source"], "game plan suggestion")
         self.assertIsNone(got[0]["weight"])                                        # nothing invented
-        plain = setups.suggest(setups.rods(db.connect(os.path.join(self.tmp, "u.db"))), picks)
+        other = db.connect(os.path.join(self.tmp, "u.db"))
+        self.addCleanup(other.close)
+        plain = setups.suggest(setups.rods(other), picks)
         self.assertEqual([r.get("technique") for r in plain][:4], ["Flipping and pitching", "Swimming worm", "Bladed jig", None])
 
 
@@ -1259,6 +1261,57 @@ class Setups(Base):
         top = [r["technique"] for r in lu["suggestion"] if r.get("technique")]
         part = server.api(self.con, "/api/lineup", {"tournament": [str(tid)], "suggest": ["1"], "filled": ["1,2,3,4,5"], "have": [top[0]]})
         self.assertEqual([r.get("technique") for r in part["suggestion"]], [None] * 5 + top[1:3])
+
+
+    def test_bad_input_is_refused_cleanly(self):
+        from okee import setups
+        tid = self.tour()
+        for lb in ("inf", "-5", "nan"):
+            with self.assertRaises(ValueError):
+                setups.save_rod(self.con, 1, {"name": "a", "line_lb": lb})
+        for techs in ("Frog", ["Not a technique"], [3]):
+            with self.assertRaises(ValueError):
+                setups.save_rod(self.con, 1, {"name": "a", "techniques": techs})
+        self.assertEqual(self.count("my_rods"), 0)
+        for tid_bad, rows in ((None, []), ("x", []), (tid, "rows"), (tid, ["row"]), (tid, [{"slot": 1, "bait": 5}])):
+            if rows == [{"slot": 1, "bait": 5}]:
+                setups.save_lineup(self.con, tid_bad, rows)                       # a number is just text
+                continue
+            with self.assertRaises(ValueError):
+                setups.save_lineup(self.con, tid_bad, rows)
+        with self.assertRaises(ValueError):
+            setups.save_rod(self.con, 1, "not a rod")
+
+    def test_rods_save_together_or_not_at_all(self):
+        from okee import server, setups
+        api = lambda body: server.api(self.con, "/api/rods", {}, body)
+        self.assertTrue(api({"rods": [{"slot": 1, "name": "One"}, {"slot": 2, "name": "Two", "techniques": ["Frog"]}]})["saved"])
+        self.assertEqual([r["name"] for r in setups.rods(self.con)][:2], ["One", "Two"])
+        with self.assertRaises(ValueError):
+            api({"rods": [{"slot": 1, "name": "Changed"}, {"slot": 2, "name": "Two", "line_lb": "heavy"}]})
+        self.assertEqual(setups.rods(self.con)[0]["name"], "One")                  # the good row was not saved alone
+        with self.assertRaises(ValueError):
+            api({"rods": "all of them"})
+
+    def test_lineup_has_no_stored_source_and_old_databases_are_tidied(self):
+        from okee import server, setups
+        self.assertNotIn("source", [r[1] for r in self.con.execute("PRAGMA table_info(my_lineups)")])
+        tid = self.tour()
+        setups.save_lineup(self.con, tid, [{"slot": 1, "bait": "Frog"}])
+        self.assertEqual([r["source"] for r in setups.lineup(self.con, tid)][:2], ["yours", None])
+        old = os.path.join(self.tmp, "old.db")
+        c = db.connect(old)
+        c.execute("ALTER TABLE my_lineups ADD COLUMN source TEXT")
+        c.execute("INSERT INTO my_lineups(tournament_id, slot, bait, source) VALUES (1, 1, 'Frog', 'yours')")
+        c.commit()
+        c.close()
+        c = db.connect(old)
+        self.addCleanup(c.close)
+        self.assertNotIn("source", [r[1] for r in c.execute("PRAGMA table_info(my_lineups)")])
+        self.assertEqual(c.execute("SELECT bait FROM my_lineups").fetchone()[0], "Frog")
+        self.seed()
+        card = server.api(self.con, "/api/upcoming", {"refresh": ["0"]})["upcoming"][0]
+        self.assertEqual((card["lineup_count"], len(card["my_lineup"])), (1, 1))
 
 
 if __name__ == "__main__":
