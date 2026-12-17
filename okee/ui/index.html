@@ -414,7 +414,15 @@ const basisNote = b => b === "estimated" ? " est." : "";
 const condLine = c => !c ? "" : [c.lake_ft && c.lake_ft[0].toFixed(2) + " ft", c.water_f && Math.round(c.water_f[0]) + " F" + basisNote(c.water_f[1]), c.sky && c.sky[0], c.wind_mph && (c.wind_dir ? c.wind_dir[0] + " " : "") + Math.round(c.wind_mph[0]) + " mph"].filter(Boolean).join(" · ");
 const basisClass = b => b === "tournament evidence" ? "b-tournament" : b === "personal log" ? "b-personal" : b === "baseline suggestion" ? "b-baseline" : "";
 const n_ev = n => `${n} event${n === 1 ? "" : "s"}`;
-const idList = ids => `<div class="idlist">${ids.map(i => `<button data-ev="${esc(i)}">${esc(i)}</button>`).join("")}</div>`;
+// "Which tournaments" lists run newest first. Dates come from the tournament list; until it has loaded, a date in the ID is used, and undated IDs go last.
+const evDate = {};
+const idDate = i => evDate[i] || (/\d{4}-\d{2}-\d{2}/.exec(i) || [""])[0];
+const byNewest = ids => [...ids].sort((a, b) => idDate(b).localeCompare(idDate(a)));
+const idList = ids => `<div class="idlist">${byNewest(ids).map(i => `<button data-ev="${esc(i)}">${esc(i)}</button>`).join("")}</div>`;
+get("/api/events").then(es => {
+  es.forEach(e => { if (e.start_date) evDate[e.event_id] = e.start_date; });
+  document.querySelectorAll(".idlist").forEach(l => byNewest([...l.children].map(b => b.dataset.ev)).forEach(i => l.appendChild(l.querySelector(`[data-ev="${CSS.escape(i)}"]`))));
+}).catch(() => {});
 function specRow(label, f) {
   if (f.value == null) return "";
   const o = f.options;
