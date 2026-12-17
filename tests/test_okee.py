@@ -1208,5 +1208,28 @@ class Setups(Base):
         self.assertEqual([(r["slot"], r["bait"]) for r in td["lineup"]], [(4, "Frog")])
 
 
+    def test_phone_pages_show_lineup(self):
+        from okee import mine, offline, onwater, setups
+        self.seed()
+        tid = self.tour()
+        t = dict(self.con.execute("SELECT * FROM my_tournaments WHERE id=?", (tid,)).fetchone())
+        today = date(2026, 12, 16)
+        before = mine.card(self.con, dict(t), today)
+        self.assertEqual(before["my_lineup"], [])
+        self.assertNotIn("Your seven setups", offline.page(before))
+        setups.save_rod(self.con, 2, {"name": "Jig rod", "line_type": "Fluorocarbon", "line_lb": 17})
+        setups.save_lineup(self.con, tid, [{"slot": 2, "technique": "Bladed jig", "bait": "ZZ Test Blade", "color": "Green pumpkin"}])
+        c = mine.card(self.con, dict(t), today)
+        self.assertEqual([(r["slot"], r["bait"], r["rod"]["name"]) for r in c["my_lineup"]], [(2, "ZZ Test Blade", "Jig rod")])
+        self.assertEqual([r["technique"] for r in c["rods"]], [r["technique"] for r in before["rods"]])      # the ranking is untouched
+        html = offline.page(c)
+        for want in ("Your seven setups", "ZZ Test Blade", "Jig rod", "17 lb Fluorocarbon"):
+            self.assertIn(want, html)
+        water = onwater.page(c, None)
+        self.assertIn("ZZ Test Blade", water)
+        data = json.loads(water.split('id="data">')[1].split("</script>")[0].replace("<\\/", "</"))
+        self.assertEqual([r["bait"] for r in data["rods"]], ["ZZ Test Blade"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -38,6 +38,8 @@ def page(c, hours, saved_at=None):
     for r in c["rods"][:3]:
         if r["technique"] not in {x["technique"] for x in rods}:
             rods.append({"technique": r["technique"], "bait": r["bait"], "color": r.get("color"), "weight": r.get("weight")})
+    if c.get("my_lineup"):          # the user's own seven setups replace the plan's rods on tournament day
+        rods = [{"technique": r["technique"] or r["bait"] or f"Rod {r['slot']}", "bait": r["bait"], "color": r["color"], "weight": r["weight"]} for r in c["my_lineup"]]
     data = {"date": c["date"], "name": c["name"] or "Tournament", "rods": rods, "hours": hours, "mark": LOG_MARK}
     hrs = "".join(f'<tr><td>{(x["hour"] - 1) % 12 + 1}{"a" if x["hour"] < 12 else "p"}</td><td><b>{round(x["wind"])}</b>'
                   f'{f" g{round(x["gust"])}" if x["gust"] else ""}</td><td>{h(x["from"] or "")}</td><td>{x["cloud"]}%</td><td>{x["rain"]}%</td><td>{round(x["temp"])}°</td></tr>'

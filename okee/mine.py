@@ -319,6 +319,9 @@ def card(con, t, today, box=None):
                      "changes": differences(snaps[-2], snaps[-1]) if len(snaps) > 1 else [],
                      "since": snaps[-2]["taken_on"] if len(snaps) > 1 else None} if latest else None
     c["forecast_window_days"] = WINDOW_DAYS
+    # The user's own seven setups for this tournament, when they saved any. Their choice: shown beside the plan, never ranked.
+    from . import setups
+    c["my_lineup"] = [r for r in setups.lineup(con, t["id"]) if any(r[k] for k in setups.LINE_TEXT)] if t.get("id") is not None else []
     from . import edge
     k = latest["conditions"] if latest else {}
     c["edge"] = edge.for_plan(con, {"date": t["date"], "trail": t.get("trail"), "wind_dir": k.get("wind_dir"), "wind_mph": k.get("wind_mph")},

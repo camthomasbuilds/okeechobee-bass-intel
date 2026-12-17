@@ -58,6 +58,13 @@ def _day(s, year=True):
     return s if d is None else d.strftime("%a, %b ") + str(d.day) + (d.strftime(", %Y") if year else "")
 
 
+def rod_line(rod):
+    """One line for a rod's specs, using only what was entered."""
+    lb = rod.get("line_lb")
+    line = " ".join(x for x in (f"{lb:g} lb" if lb is not None else None, rod.get("line_type")) if x)
+    return " · ".join(x for x in (rod.get("rod_length"), " ".join(x for x in (rod.get("power"), rod.get("action")) if x), rod.get("reel"), rod.get("gear_ratio"), line) if x)
+
+
 def page(c, saved_at=None):
     """The whole page for one card from mine.card()."""
     saved_at = saved_at or datetime.now()
@@ -228,6 +235,15 @@ def page(c, saved_at=None):
         out.append('<div class="card">' + ("".join(
             f'<div class="row"><div class="b"><div class="t">{h(e["tournament"])}</div><div class="d">{h(_join(_day(e["start_date"], False), e.get("winner"), _lb(e["winning_weight_lb"]) if e.get("winning_weight_lb") is not None else None))}</div>'
             f'<div class="s">{h(", ".join(e["techniques"]) or "No bait report")}</div></div></div>' for e in R["events"]) or '<div class="row"><div class="b">No results on record in that window.</div></div>') + "</div>")
+
+    # --- the user's own lineup, when one is saved
+    if c.get("my_lineup"):
+        sec("setups", "Your seven setups", "What you chose to tie on each rod. Your own lineup, not a ranking.")
+        out.append('<div class="card">' + "".join(
+            f'<div class="row"><div class="k">{r["slot"]}</div><div class="b"><div class="t">{h(r["technique"] or r["bait"] or "Rod " + str(r["slot"]))}</div>'
+            f'<div class="d">{h(_join(r["bait"] if r["technique"] else None, r["color"], r["weight"]) or "No bait detail entered")}</div>'
+            + (f'<div class="s">{h(_join(r["rod"]["name"], rod_line(r["rod"])))}</div>' if r["rod"]["name"] or rod_line(r["rod"]) else "")
+            + (f'<div class="s"><i>{h(r["notes"])}</i></div>' if r["notes"] else "") + "</div></div>" for r in c["my_lineup"]) + "</div>")
 
     # --- back seat
     bs = c["back_seat_plan"]
