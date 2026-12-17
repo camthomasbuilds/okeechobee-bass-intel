@@ -182,6 +182,7 @@ details.more>summary small{font-weight:400;color:var(--sub);font-size:13px}
 .miss{font-size:13px;color:var(--faint)}
 .idlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .idlist button{border:0;background:var(--field);color:var(--accent);font-size:12px;padding:3px 9px;border-radius:980px}
+.idlist .dt{color:var(--sub);margin-right:5px}
 .idlist button:hover{background:var(--accent-soft)}
 details.fold{background:var(--card);border-radius:18px;box-shadow:var(--shadow);border:0;padding:0;margin-top:14px;color:var(--text);font-size:inherit}
 details.fold>summary{padding:18px 22px;font-size:19px;font-weight:600;color:var(--text);display:flex;justify-content:space-between;gap:14px;align-items:center}
@@ -415,13 +416,14 @@ const condLine = c => !c ? "" : [c.lake_ft && c.lake_ft[0].toFixed(2) + " ft", c
 const basisClass = b => b === "tournament evidence" ? "b-tournament" : b === "personal log" ? "b-personal" : b === "baseline suggestion" ? "b-baseline" : "";
 const n_ev = n => `${n} event${n === 1 ? "" : "s"}`;
 // "Which tournaments" lists run newest first. Dates come from the tournament list; until it has loaded, a date in the ID is used, and undated IDs go last.
-const evDate = {};
+const evDate = {}, evNote = {};
 const idDate = i => evDate[i] || (/\d{4}-\d{2}-\d{2}/.exec(i) || [""])[0];
 const byNewest = ids => [...ids].sort((a, b) => idDate(b).localeCompare(idDate(a)));
-const idList = ids => `<div class="idlist">${byNewest(ids).map(i => `<button data-ev="${esc(i)}">${esc(i)}</button>`).join("")}</div>`;
+const idLabel = i => `<span class="dt">${esc(fmtDate(idDate(i)) || "date unknown")}</span>${esc(i)}`;
+const idList = ids => `<div class="idlist">${byNewest(ids).map(i => `<button data-ev="${esc(i)}"${evNote[i] ? ` title="${esc(evNote[i])}"` : ""}>${idLabel(i)}</button>`).join("")}</div>`;
 get("/api/events").then(es => {
-  es.forEach(e => { if (e.start_date) evDate[e.event_id] = e.start_date; });
-  document.querySelectorAll(".idlist").forEach(l => byNewest([...l.children].map(b => b.dataset.ev)).forEach(i => l.appendChild(l.querySelector(`[data-ev="${CSS.escape(i)}"]`))));
+  es.forEach(e => { if (e.start_date) evDate[e.event_id] = e.start_date; else if (e.date_note) evNote[e.event_id] = e.date_note; });
+  document.querySelectorAll(".idlist").forEach(l => byNewest([...l.children].map(b => b.dataset.ev)).forEach(i => { const b = l.querySelector(`[data-ev="${CSS.escape(i)}"]`); b.innerHTML = idLabel(i); if (evNote[i]) b.title = evNote[i]; l.appendChild(b); }));
 }).catch(() => {});
 function specRow(label, f) {
   if (f.value == null) return "";
