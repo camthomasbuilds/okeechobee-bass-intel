@@ -1,0 +1,186 @@
+{
+ "about": "Positions of named places, looked up on OpenStreetMap on 2026-12-13. A pin marks the named place, never a fishing waypoint. To place another area or ramp, add an entry: 'match' is lower-case text found in the area or ramp name; 'kind' is area, ramp or town; 'label' is left, right, above or below. Places not listed here are shown as 'not on the map'.",
+ "places": [
+  {
+   "name": "Coot Bay",
+   "kind": "area",
+   "match": [
+    "coot bay"
+   ],
+   "lat": 26.7637,
+   "lon": -80.9034,
+   "label": "right",
+   "source": "OpenStreetMap node 369134938 (bay)",
+   "url": "https://www.openstreetmap.org/node/369134938"
+  },
+  {
+   "name": "Observation Island",
+   "kind": "area",
+   "match": [
+    "observation island"
+   ],
+   "lat": 26.839,
+   "lon": -80.9628,
+   "label": "right",
+   "source": "OpenStreetMap node 358702281 (island)",
+   "url": "https://www.openstreetmap.org/node/358702281"
+  },
+  {
+   "name": "Indian Prairie Canal mouth",
+   "kind": "area",
+   "match": [
+    "indian prairie"
+   ],
+   "lat": 27.0411,
+   "lon": -80.9461,
+   "label": "right",
+   "source": "OpenStreetMap way 160850120 (canal); the point where it meets the lake shore",
+   "url": "https://www.openstreetmap.org/way/160850120",
+   "note": "The evidence says 'Indian Prairie area' and is itself marked for verification."
+  },
+  {
+   "name": "Ritta Island",
+   "kind": "area",
+   "match": [
+    "ritta island",
+    "rita island"
+   ],
+   "lat": 26.7208,
+   "lon": -80.8057,
+   "label": "above",
+   "source": "OpenStreetMap relation 1240555 (island)",
+   "url": "https://www.openstreetmap.org/relation/1240555"
+  },
+  {
+   "name": "Pelican Bay",
+   "kind": "area",
+   "match": [
+    "pelican bay"
+   ],
+   "lat": 26.7626,
+   "lon": -80.7081,
+   "label": "left",
+   "source": "OpenStreetMap node 369136897 (bay)",
+   "url": "https://www.openstreetmap.org/node/369136897"
+  },
+  {
+   "name": "Kings Bar",
+   "kind": "area",
+   "match": [
+    "kings bar",
+    "king's bar"
+   ],
+   "lat": 27.1046,
+   "lon": -80.8344,
+   "label": "right",
+   "source": "OpenStreetMap way 1234468342 (King's Bar wetland)",
+   "url": "https://www.openstreetmap.org/way/1234468342"
+  },
+  {
+   "name": "Monkey Box",
+   "kind": "area",
+   "match": [
+    "monkey box"
+   ],
+   "lat": 26.9331,
+   "lon": -81.0559,
+   "label": "right",
+   "source": "OpenStreetMap node 154175033 (named place)",
+   "url": "https://www.openstreetmap.org/node/154175033"
+  },
+  {
+   "name": "Roland Martin Marina",
+   "kind": "ramp",
+   "match": [
+    "roland martin"
+   ],
+   "lat": 26.759,
+   "lon": -80.9201,
+   "label": "above",
+   "source": "OpenStreetMap node 5944037849 (Roland Martin Marine Center, Clewiston)",
+   "url": "https://www.openstreetmap.org/node/5944037849"
+  },
+  {
+   "name": "Harney Pond",
+   "kind": "ramp",
+   "match": [
+    "harney pond"
+   ],
+   "lat": 26.9955,
+   "lon": -81.0673,
+   "label": "left",
+   "source": "OpenStreetMap way 1415875337 (launch on Harney Pond Road)",
+   "url": "https://www.openstreetmap.org/way/1415875337",
+   "note": "Used both as a launch ramp and as a named fishing area; the pin is the launch on Harney Pond Road."
+  },
+  {
+   "name": "Clewiston",
+   "kind": "ramp",
+   "match": [
+    "clewiston"
+   ],
+   "lat": 26.7542,
+   "lon": -80.9342,
+   "label": "below",
+   "source": "OpenStreetMap relation 1216642 (city)",
+   "url": "https://www.openstreetmap.org/relation/1216642",
+   "note": "The source names only the town, not a ramp."
+  },
+  {
+   "name": "Okeechobee",
+   "kind": "town",
+   "lat": 27.2437,
+   "lon": -80.8299,
+   "label": "above"
+  },
+  {
+   "name": "Moore Haven",
+   "kind": "town",
+   "lat": 26.8331,
+   "lon": -81.0931,
+   "label": "left"
+  },
+  {
+   "name": "Lakeport",
+   "kind": "town",
+   "lat": 26.9764,
+   "lon": -81.1273,
+   "label": "left"
+  },
+  {
+   "name": "Buckhead Ridge",
+   "kind": "town",
+   "lat": 27.1303,
+   "lon": -80.8937,
+   "label": "left"
+  },
+  {
+   "name": "Port Mayaca",
+   "kind": "town",
+   "lat": 26.9864,
+   "lon": -80.6062,
+   "label": "right"
+  },
+  {
+   "name": "Pahokee",
+   "kind": "town",
+   "lat": 26.8201,
+   "lon": -80.6653,
+   "label": "right"
+  },
+  {
+   "name": "Belle Glade",
+   "kind": "town",
+   "lat": 26.6845,
+   "lon": -80.6676,
+   "label": "below"
+  },
+  {
+   "name": "South Bay",
+   "kind": "town",
+   "lat": 26.664,
+   "lon": -80.7162,
+   "label": "below"
+  }
+ ]
+}

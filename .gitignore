@@ -1,0 +1,24 @@
+# Code only on GitHub. Everything below stays on this computer.
+
+# Database, seed data and backups (personal logs, other anglers' results)
+data/
+*.db
+
+# Collected source material, reports and outputs
+inbox/
+reports/
+exports/
+offline/
+
+# Built web copy (rebuild with: python -m okee web) and the bundled Pyodide engine
+web/
+
+# Machine-specific scheduled task (has local paths)
+daily-refresh.cmd
+
+# Python and editor clutter
+__pycache__/
+*.pyc
+.claude/settings.local.json
+.DS_Store
+Thumbs.db

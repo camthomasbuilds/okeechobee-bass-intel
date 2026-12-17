@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Okeechobee</title>
+<style>
+:root{
+  --bg:#f5f5f7; --card:#fff; --text:#1d1d1f; --sub:#6e6e73; --faint:#86868b; --line:rgba(0,0,0,.08);
+  --accent:#0071e3; --accent-soft:rgba(0,113,227,.1); --nav:rgba(251,251,253,.8); --field:#f5f5f7;
+  --blue:#0071e3; --green:#248a3d; --orange:#c93400; --purple:#8944ab; --gray:#8e8e93; --red:#d70015;
+  --shadow:0 4px 24px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#000; --card:#1c1c1e; --text:#f5f5f7; --sub:#a1a1a6; --faint:#86868b; --line:rgba(255,255,255,.12);
+  --accent:#2997ff; --accent-soft:rgba(41,151,255,.16); --nav:rgba(22,22,23,.8); --field:#2c2c2e;
+  --blue:#2997ff; --green:#30d158; --orange:#ff9f0a; --purple:#bf5af2; --gray:#98989d; --red:#ff453a; --shadow:none;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;
+  font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI","Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em}
+h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI","Helvetica Neue",Arial,sans-serif;margin:0}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+
+nav{position:sticky;top:0;z-index:20;background:var(--nav);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+nav .in{max-width:1080px;margin:0 auto;padding:0 22px;height:52px;display:flex;align-items:center;gap:28px}
+.brand{font-weight:600;font-size:19px;letter-spacing:-.02em;white-space:nowrap}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.tabs button{border:0;background:none;padding:6px 10px;border-radius:980px;font-size:14px;color:var(--sub);white-space:nowrap}
+.tabs button:hover{color:var(--text)}
+.tabs button[aria-selected=true]{color:var(--text);background:var(--line)}
+
+main{max-width:1080px;margin:0 auto;padding:0 22px 96px}
+.hero{text-align:center;padding:40px 0 26px}
+.eyebrow{font-size:14px;font-weight:600;color:var(--accent);margin-bottom:8px}
+.hero h1{font-size:clamp(34px,5vw,52px);line-height:1.06;font-weight:700;letter-spacing:-.03em}
+.hero p{font-size:19px;line-height:1.38;color:var(--sub);max-width:640px;margin:14px auto 0}
+h2.sec{font-size:28px;font-weight:700;letter-spacing:-.025em;margin:48px 0 6px;scroll-margin-top:112px}
+p.lede{color:var(--sub);margin:0 0 22px;max-width:720px}
+
+.card{background:var(--card);border-radius:22px;padding:26px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(auto-fill,minmax(440px,1fr))}
+.g3{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.g4{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+@media(max-width:520px){.g2{grid-template-columns:1fr}}
+
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:22px 28px;align-items:end}
+label.f{display:block;font-size:12px;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:.04em}
+label.f>span{display:block;margin-bottom:8px}
+input,select,textarea{width:100%;font:inherit;color:var(--text);background:var(--field);border:1px solid transparent;border-radius:12px;padding:10px 14px;letter-spacing:-.01em}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.seg{display:inline-flex;background:var(--field);border-radius:10px;padding:2px;flex-wrap:wrap;max-width:100%}
+.seg button{border:0;background:none;padding:6px 13px;border-radius:8px;font-size:14px;color:var(--text);text-transform:none;letter-spacing:-.01em;font-weight:400}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.14);font-weight:600}
+@media (prefers-color-scheme:dark){.seg button[aria-pressed=true]{background:#636366}}
+.btn{border:0;background:var(--accent);color:#fff;border-radius:980px;padding:11px 22px;font-size:17px}
+.btn:hover{filter:brightness(1.08)} .btn.ghost{background:none;color:var(--accent);padding:0}
+
+.rod{display:flex;flex-direction:column;gap:14px;position:relative}
+.rod .rank{font:700 56px/1 -apple-system,"SF Pro Display","Segoe UI Variable Display","Segoe UI",sans-serif;letter-spacing:-.04em;color:var(--line);position:absolute;right:22px;top:16px;color:var(--faint);opacity:.35}
+.rod h3{font-size:26px;letter-spacing:-.022em;padding-right:60px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:980px;background:var(--field);color:var(--sub)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--gray)}
+.b-tournament .dot,.dot.b-tournament{background:var(--blue)} .b-personal .dot,.dot.b-personal{background:var(--green)}
+.b-baseline .dot,.dot.b-baseline{background:var(--orange)} .b-maker .dot,.dot.b-maker{background:var(--purple)}
+dl.spec{margin:0;display:grid;grid-template-columns:104px 1fr;gap:9px 12px;font-size:15px}
+dl.spec dt{color:var(--sub)} dl.spec dd{margin:0;display:flex;gap:8px;align-items:baseline}
+dl.spec dd .dot{transform:translateY(-1px)} .unknown{color:var(--faint)}
+details{font-size:14px;color:var(--sub);border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;color:var(--accent);font-size:14px;list-style:none} summary::-webkit-details-marker{display:none}
+details ul{margin:10px 0 0;padding-left:18px} details li{margin:6px 0}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin:18px 0 22px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.note{font-size:14px;color:var(--sub);background:var(--card);border-radius:16px;padding:14px 18px;margin-top:18px}
+
+.list{background:var(--card);border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
+.row{display:grid;grid-template-columns:112px 1fr auto;gap:16px;align-items:center;padding:15px 22px;border-bottom:1px solid var(--line);width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left}
+.row:last-child{border-bottom:0} button.row:hover{background:var(--field)}
+.row .d{font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
+.row .t{font-weight:600} .row .s{font-size:14px;color:var(--sub)}
+.row .w{font:600 21px/1 -apple-system,"SF Pro Display","Segoe UI",sans-serif;letter-spacing:-.02em;text-align:right;font-variant-numeric:tabular-nums}
+.row .w small{display:block;font:400 12px/1.4 inherit;color:var(--sub);letter-spacing:0}
+@media(max-width:560px){.row{grid-template-columns:1fr auto}.row .d{grid-column:1/-1;margin-bottom:-10px}}
+.toolbar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.toolbar input{max-width:320px;border-radius:980px;background:var(--card)}
+.toolbar .seg{background:var(--card)}
+
+.bar{display:grid;grid-template-columns:minmax(120px,240px) 1fr 44px;gap:14px;align-items:center;padding:10px 0;font-size:15px}
+.bar .track{height:10px;background:var(--field);border-radius:980px;overflow:hidden}
+.bar .fill{height:100%;background:var(--accent);border-radius:980px}
+.bar .n{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.mchip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:980px;margin:3px 4px 0 0;background:color-mix(in srgb, #34c759 calc(var(--c) * 45%), var(--field));white-space:nowrap}
+.up{margin-top:22px}
+.up .when{font-size:13px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+.up h3{font-size:24px;margin:4px 0 2px}
+.up .meta{font-size:14px;color:var(--sub);margin:0 0 14px}
+.up h4{font-size:15px;margin:20px 0 8px}
+.up .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn.ghost{background:var(--field);color:inherit}
+.bar .pick-bar{display:contents;cursor:pointer}
+.bar .pick-bar:hover .fill{filter:brightness(1.15)}
+.bar .pick-bar:hover .lab{color:var(--accent)}
+.bar.on .lab{color:var(--accent);font-weight:600}
+.bar.on .track{outline:2px solid var(--accent);outline-offset:2px}
+.bar .fill{animation:grow .35s ease-out}
+@keyframes grow{from{width:0}}
+.bar .pct{font-weight:400;font-size:12px;color:var(--sub);display:block}
+.ptchips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px;font-size:14px;color:var(--sub)}
+.ptchips button{border:0;border-radius:980px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff}
+.ptchips button.clear{background:var(--field);color:var(--text, inherit)}
+.snap{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 16px}
+.snap button{text-align:left;border:0;border-radius:14px;padding:12px 14px;background:var(--field);font:inherit;color:inherit;cursor:pointer}
+.snap button:hover{outline:2px solid var(--accent)}
+.snap small{display:block;font-size:12px;color:var(--sub);margin-bottom:2px}
+.snap b{display:block;font-size:15px;line-height:1.25}
+.snap span{font-size:12px;color:var(--sub)}
+#ptFind{width:100%;box-sizing:border-box;margin:0 0 12px}
+.bar .ids{grid-column:1/-1;font-size:13px;color:var(--sub);margin-top:-6px}
+
+.stat .n{font:700 44px/1.05 -apple-system,"SF Pro Display","Segoe UI Variable Display","Segoe UI",sans-serif;letter-spacing:-.03em}
+.stat .n small{font-size:19px;color:var(--faint);font-weight:600}
+.stat .l{font-size:14px;color:var(--sub);margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--sub);font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top} tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(6px);z-index:40;display:none;align-items:flex-end;justify-content:center}
+.sheet-bg.open{display:flex}
+.sheet{background:var(--bg);width:min(880px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:30px 28px 48px;animation:up .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}html{scroll-behavior:auto}}
+.sheet h2{font-size:34px;letter-spacing:-.025em;line-height:1.1}
+.sheet h3{font-size:19px;margin:30px 0 12px}
+.close{float:right;border:0;background:var(--line);width:32px;height:32px;border-radius:50%;font-size:17px;line-height:1}
+.mapwrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:18px;align-items:start}
+@media(max-width:820px){.mapwrap{grid-template-columns:1fr}}
+.mapcard{padding:18px}
+#mapSvg svg{width:100%;height:auto;display:block}
+.lake{fill:#cfe6fb;stroke:#9cc8f0;stroke-width:1}
+.town{font-size:11px;fill:var(--faint)} .towndot{fill:var(--faint);opacity:.6}
+.pin{cursor:pointer} .pin circle{stroke:var(--card);stroke-width:2.5;transition:r .15s}
+.pin.area circle{fill:var(--blue)} .pin.ramp circle{fill:var(--text)}
+.pin text{font-size:12.5px;font-weight:600;fill:var(--text);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.pin .count{font-size:10.5px;fill:#fff;stroke:none;font-weight:700;pointer-events:none}
+.pin[aria-pressed=true] circle{stroke:var(--accent);stroke-width:4}
+.pin:focus-visible{outline:none} .pin:focus-visible circle{stroke:var(--accent);stroke-width:4}
+.dot.ramp{background:var(--text)}
+@media (prefers-color-scheme:dark){.lake{fill:#0d3558;stroke:#1d5a8f}.pin.ramp .count{fill:#000}}
+.empty{color:var(--faint);font-size:15px;padding:6px 0}
+.err{color:var(--red);font-size:14px;margin-top:10px}
+section[hidden]{display:none}
+details.more>summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--accent);list-style:none;display:flex;gap:10px;align-items:center}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"›";display:inline-block;transition:transform .15s;font-size:19px}
+details.more[open]>summary::before{transform:rotate(90deg)}
+details.more>summary small{font-weight:400;color:var(--sub);font-size:13px}
+.chapbar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.chapbar button{border:0;background:none;font-size:15px;padding:8px 15px;border-radius:980px;color:var(--sub);white-space:nowrap;font-weight:500}
+.chapbar button[aria-selected=true]{background:var(--text);color:var(--bg);font-weight:600}
+.inpage{display:flex;flex-wrap:wrap;gap:6px 14px;margin:2px 0 4px;font-size:13px;color:var(--faint)}
+.inpage button{border:0;background:none;padding:0;color:var(--accent);font-size:13px}
+.chap>h2.sec:first-of-type{margin-top:14px}
+.subnav{position:sticky;top:52px;z-index:15;background:var(--nav);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);margin:0 -22px 20px;padding:8px 22px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.subnav button{border:0;background:none;font-size:13px;padding:6px 13px;border-radius:980px;color:var(--sub);white-space:nowrap}
+.subnav button:hover{color:var(--text);background:var(--line)}
+.subnav .lbl{font-size:12px;color:var(--faint);align-self:center;margin-right:4px;white-space:nowrap}
+[data-anchor]{scroll-margin-top:112px}
+.quick{padding:6px 0}
+.q{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:12px 22px;border-bottom:1px solid var(--line)}
+.q:last-child{border-bottom:0} .q:hover{background:var(--field)}
+.q .k{font:700 22px/1 -apple-system,"SF Pro Display","Segoe UI",sans-serif;color:var(--faint);text-align:center}
+.q .t{font-weight:600;font-size:17px} .q .s{font-size:14px;color:var(--sub);display:block}
+.q .m{font-size:13px;color:var(--sub);text-align:right;white-space:nowrap}
+.pick{font-weight:600} .cnt{color:var(--faint);font-size:13px;font-weight:400;white-space:nowrap}
+.also{display:block;color:var(--sub);font-size:14px;margin-top:2px}
+.miss{font-size:13px;color:var(--faint)}
+.idlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.idlist button{border:0;background:var(--field);color:var(--accent);font-size:12px;padding:3px 9px;border-radius:980px}
+.idlist button:hover{background:var(--accent-soft)}
+details.fold{background:var(--card);border-radius:18px;box-shadow:var(--shadow);border:0;padding:0;margin-top:14px;color:var(--text);font-size:inherit}
+details.fold>summary{padding:18px 22px;font-size:19px;font-weight:600;color:var(--text);display:flex;justify-content:space-between;gap:14px;align-items:center}
+details.fold>summary::after{content:"›";color:var(--faint);font-size:22px;transition:transform .15s}
+details.fold[open]>summary::after{transform:rotate(90deg)}
+details.fold>summary small{font-weight:400;font-size:14px;color:var(--sub);margin-left:auto}
+details.fold>.body{padding:0 22px 20px} details.fold>.body>p{color:var(--sub);font-size:14px;margin:0 0 14px}
+.yr{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:30px 0 10px;display:flex;align-items:baseline;gap:10px}
+.yr small{font-size:14px;font-weight:400;color:var(--sub)}
+.ang{padding:14px 0;border-bottom:1px solid var(--line)} .ang:last-child{border-bottom:0;padding-bottom:0} .ang:first-child{padding-top:0}
+.ang h4{margin:0 0 8px;font-size:16px} .ang h4 small{font-weight:400;color:var(--sub);font-size:13px;margin-left:6px}
+.bt{margin:8px 0 0;font-size:15px} .bt b{font-weight:600} .bt .how{display:block;font-size:14px;color:var(--sub);margin-top:1px}
+.more{border:0;background:none;color:var(--accent);font-size:14px;padding:10px 0 0}
+.top{position:fixed;right:20px;bottom:20px;z-index:18;border:0;border-radius:50%;width:44px;height:44px;background:var(--card);box-shadow:0 2px 14px rgba(0,0,0,.18);font-size:19px;display:none}
+.top.on{display:block}
+@media(max-width:560px){.q{grid-template-columns:26px 1fr;padding:12px 16px}.q .m{grid-column:2;text-align:left}dl.spec{grid-template-columns:1fr;gap:2px 0}dl.spec dt{margin-top:8px;font-size:13px}}
+.dbb{display:grid;grid-template-columns:2fr 1.3fr 1.6fr .8fr .8fr auto;gap:8px;margin-top:8px;align-items:end}
+@media (max-width:640px){.dbb{grid-template-columns:1fr 1fr}.dbb [data-k=bait]{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<nav><div class="in">
+  <div class="brand">Okeechobee</div>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="plan">Game Plan</button>
+    <button role="tab" data-tab="upcoming">Upcoming</button>
+    <button role="tab" data-tab="map">Map</button>
+    <button role="tab" data-tab="events">Tournaments</button>
+    <button role="tab" data-tab="patterns">Patterns</button>
+    <button role="tab" data-tab="study">Conditions</button>
+    <button role="tab" data-tab="tackle">Tackle</button>
+    <button role="tab" data-tab="log">My Log</button>
+    <button role="tab" data-tab="sources">Sources</button>
+  </div>
+</div></nav>
+
+<main>
+<section id="plan">
+  <div class="hero">
+    <div class="eyebrow" id="planEyebrow">Lake Okeechobee</div>
+    <h1>Your game plan.</h1>
+    <p>What to throw from the back seat, the day you can expect, and where, from what winners actually reported.</p>
+  </div>
+  <div class="card controls">
+    <label class="f" style="grid-column:1/-1;max-width:260px"><span>Tournament date</span><input type="date" id="pDate"></label>
+    <div class="f" style="grid-column:1/-1;min-width:0"><label class="f"><span>Whose reports</span></label><div class="seg" id="pWho"></div></div>
+    <div class="f" style="grid-column:1/-1;min-width:0"><label class="f"><span>What your boater plans to do</span></label><div class="seg" id="pBoat"></div></div>
+    <div class="f" style="grid-column:1/-1;min-width:0"><button class="btn ghost" type="button" id="pForecast">Fill in from the forecast</button><div id="pFcNote" style="font-size:13px;color:var(--sub);margin-top:8px"></div></div>
+    <details class="more" id="pMore" style="grid-column:1/-1;min-width:0"><summary>Conditions <small id="pMoreN">optional</small></summary><div class="controls" style="margin-top:18px">
+    <div class="f" style="grid-column:1/-1;min-width:0"><label class="f"><span>Sky</span></label><div class="seg" id="pSky"></div></div>
+    <div class="f" style="grid-column:1/-1;min-width:0"><label class="f"><span>Front</span></label><div class="seg" id="pFront"></div></div>
+    <label class="f"><span>Wind, mph</span><input type="number" id="pWind" min="0" max="60" placeholder="Unknown"></label>
+    <label class="f"><span>Water, °F</span><input type="number" id="pWater" min="35" max="100" placeholder="Unknown"></label>
+    <label class="f"><span>Lake level, ft</span><input type="number" id="pLakeFt" min="8" max="19" step="0.01" placeholder="Unknown"><span id="pLakeHint" style="margin:6px 0 0;font-weight:400;text-transform:none;letter-spacing:0"></span></label>
+    <div class="f" style="grid-column:1/-1;min-width:0"><label class="f"><span>Lake trend</span></label><div class="seg" id="pLake"></div></div>
+    <div class="f" style="grid-column:1/-1;min-width:0"><label class="f"><span>Wind from</span></label><div class="seg" id="pWindDir"></div></div>
+    </div></details>
+  </div>
+  <div id="planOut"></div>
+</section>
+
+<section id="map" hidden>
+  <div class="hero"><h1>The lake.</h1><p>Where winners said they fished, and where events launched. A pin marks a named place, never a waypoint.</p></div>
+  <div class="mapwrap">
+    <div class="card mapcard"><div id="mapSvg"></div>
+      <div class="legend" style="margin:14px 0 0"><span><i class="dot b-tournament"></i>Fishing area named in evidence</span><span><i class="dot ramp"></i>Launch ramp</span><span style="margin-left:auto;font-size:12px">Outline and positions © OpenStreetMap contributors</span></div></div>
+    <div id="mapSide"></div>
+  </div>
+  <details class="fold" style="margin-top:22px"><summary>Not on the map <small id="mapUnN"></small></summary><div class="body"><p>Named in the evidence or your log, but too vague to place or not found on OpenStreetMap. Nothing is positioned by guesswork.</p>
+  <div id="mapUnplaced"></div></div></details>
+</section>
+
+<section id="events" hidden>
+  <div class="hero"><h1>Tournaments.</h1><p id="evSub"></p></div>
+  <div class="toolbar"><input type="search" id="evQ" placeholder="Search winner, trail or technique" aria-label="Search tournaments"><div class="seg" id="evSeason"></div><div class="seg" id="evShow"></div></div>
+  <div class="subnav" id="evYears"></div>
+  <div id="evList"></div>
+</section>
+
+<section id="patterns" hidden>
+  <div class="hero"><h1>Patterns.</h1><p>Counted by tournament, never by row. Small samples show association, not cause.</p></div>
+  <div class="toolbar"><div class="seg" id="ptBy"></div></div>
+  <div class="toolbar"><div class="seg" id="ptSeason"></div></div>
+  <div class="card"><div id="ptHead"></div><input id="ptFind" type="search" placeholder="Find in this list" hidden><div id="ptOut"></div></div>
+</section>
+
+<section id="upcoming" hidden>
+  <div class="hero"><h1>Upcoming.</h1><p>Your tournaments, each with a plan drawn from the most similar past events: same trail, same launch area, same time of year.</p></div>
+  <div class="card">
+    <form id="upForm" class="controls">
+      <label class="f"><span>Date</span><input type="date" name="date" required></label>
+      <label class="f"><span>Trail</span><select name="trail" id="upTrail"></select></label>
+      <label class="f"><span>Name (optional)</span><input name="name" placeholder="Gator Division opener"></label>
+      <label class="f"><span>Launch area</span><select name="ramp" id="upRamp"></select></label>
+      <label class="f"><span>Days</span><select name="days"><option value="">Not sure</option><option value="1">1 day</option><option value="2">2 days</option><option value="3">3 days</option></select></label>
+      <div><button class="btn" type="submit">Add tournament</button><div class="err" id="upErr" role="alert"></div></div>
+    </form>
+  </div>
+  <div id="upOut"></div>
+</section>
+
+<section id="study" hidden>
+  <div class="hero"><h1>Do conditions matter?</h1><p>Water temperature, lake level, wind and sky, tested against what won and how much it took.</p></div>
+  <div id="stOut"><div class="empty">Working through the record…</div></div>
+</section>
+
+<section id="tackle" hidden>
+  <div class="hero"><h1>Tackle.</h1><p>What you own. Enter it once and every plan is checked against your box.</p></div>
+  <div class="card">
+    <form id="tkForm" class="controls">
+      <label class="f"><span>Bait</span><input name="bait" required placeholder="Gambler Fat Ace"></label>
+      <label class="f"><span>Color</span><input name="color" placeholder="Black and blue"></label>
+      <label class="f"><span>Weight, oz (optional)</span><input name="weight_oz" type="number" step="0.0625" min="0"></label>
+      <label class="f"><span>Technique</span><select name="technique" id="tkTech"></select></label>
+      <div><button class="btn" type="submit">Add to my box</button><div class="err" id="tkErr" role="alert"></div></div>
+    </form>
+  </div>
+  <div id="tkOut"></div>
+</section>
+
+<section id="log" hidden>
+  <div class="hero"><h1>My log.</h1><p>Your own days on the water. Kept apart from tournament evidence, and labelled wherever it is used.</p></div>
+  <h2 class="sec" id="dbTop">Tournament debriefs.</h2><p class="lede">Ten minutes after each tournament. Every bait you enter counts toward later plans as your own evidence, and your notes show on the Game Plan.</p>
+  <details class="fold"><summary>Paste a day's log from the on-the-water page</summary><div class="body"><form id="dlForm"><textarea name="text" rows="4" style="width:100%" placeholder="OKEE-DAY-LOG 1 …" required></textarea><div style="margin-top:8px"><button class="btn" type="submit">Make a debrief from it</button> <span class="err" id="dlErr" role="alert"></span></div></form><p class="cnt" style="margin:8px 0 0">The on-the-water page is saved beside each tournament's phone page (python -m okee offline). Fill in place, weight and your boater after it is made.</p></div></details>
+  <div class="card">
+    <form id="dbForm" class="controls">
+      <input type="hidden" name="id"><input type="hidden" name="tournament_id">
+      <label class="f" style="grid-column:1/-1;max-width:420px"><span>Tournament</span><select id="dbPick"></select></label>
+      <label class="f"><span>Date</span><input type="date" name="date" required></label>
+      <label class="f"><span>Name</span><input name="name" required placeholder="January club tournament"></label>
+      <label class="f"><span>What your boater did</span><select name="boater_style" id="dbStyle"></select></label>
+      <label class="f"><span>In their words (optional)</span><input name="boater_did" placeholder="Flipped reeds at Harney Pond all day"></label>
+      <label class="f"><span>Your place</span><input name="place" type="number" min="1"></label>
+      <label class="f"><span>Field (anglers or teams)</span><input name="field_size" type="number" min="1"></label>
+      <label class="f"><span>Fish weighed</span><input name="fish" type="number" min="0"></label>
+      <label class="f"><span>Your weight, lb</span><input name="weight_lb" type="number" min="0" step="0.01"></label>
+      <label class="f"><span>Total bites</span><input name="bites" type="number" min="0"></label>
+      <label class="f"><span>When they bit</span><input name="best_time" placeholder="After 11, once the wind laid down"></label>
+      <label class="f"><span>Where</span><input name="areas" placeholder="Harney Pond, outside reed line"></label>
+      <label class="f"><span>Conditions</span><input name="conditions" placeholder="Post-front, NE 12, clear"></label>
+      <div class="f" style="grid-column:1/-1;min-width:0"><label class="f"><span>What you threw</span></label><div id="dbBaits"></div><button class="btn ghost" type="button" id="dbAdd" style="margin-top:8px;padding:6px 14px;font-size:14px">Add another bait</button></div>
+      <label class="f" style="grid-column:1/-1"><span>What you would change next time</span><input name="change_next" placeholder="Start with the swim jig on the outside edge instead of following the boater in"></label>
+      <label class="f" style="grid-column:1/-1"><span>Anything else</span><input name="notes"></label>
+      <div><button class="btn" type="submit" id="dbSave">Save debrief</button> <button class="btn ghost" type="button" id="dbCancel" hidden>Cancel edit</button><div class="err" id="dbErr" role="alert"></div></div>
+    </form>
+  </div>
+  <div id="dbList"></div>
+  <h2 class="sec">Other days on the water.</h2><p class="lede">Practice, fun fishing and other lakes.</p>
+  <div class="card">
+    <form id="logForm" class="controls">
+      <label class="f"><span>Date</span><input type="date" name="date" required></label>
+      <label class="f"><span>Lake / area</span><input name="area" required placeholder="Okeechobee HP-01"></label>
+      <label class="f"><span>Bait</span><input name="bait" required placeholder="Swim jig + white trailer"></label>
+      <label class="f"><span>Color</span><input name="color"></label>
+      <label class="f"><span>Weight, oz</span><input name="weight_oz" type="number" step="0.0625" min="0"></label>
+      <label class="f"><span>Presentation</span><input name="presentation"></label>
+      <label class="f"><span>Outcome</span><input name="outcome" required placeholder="3 bass, 9 lb"></label>
+      <label class="f"><span>Conditions</span><input name="conditions" placeholder="Post-front, NW wind"></label>
+      <div><button class="btn" type="submit">Add entry</button><div class="err" id="logErr" role="alert"></div></div>
+    </form>
+  </div>
+  <h2 class="sec">Entries</h2><div id="logList"></div>
+</section>
+
+<section id="sources" hidden>
+  <div class="hero"><h1>Sources &amp; gaps.</h1><p>What the evidence covers, what disagrees, and what still needs checking.</p></div>
+  <div id="srcOut"></div>
+</section>
+</main>
+
+<button class="top" id="toTop" aria-label="Back to top">↑</button>
+<div class="sheet-bg" id="sheetBg"><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const U = '<span class="unknown">Unknown</span>';
+const val = v => (v === null || v === undefined || v === "") ? U : esc(v);
+const lb = v => v == null ? U : esc((+v).toFixed(2)) + " lb";
+const link = (u, t) => /^https?:\/\//i.test(u || "") ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t || new URL(u).hostname.replace(/^www\./, ""))}</a>` : "";
+const fmtDate = (s, opt) => s ? new Date(s + "T12:00:00").toLocaleDateString(undefined, opt || {month:"short", day:"numeric", year:"numeric"}) : null;
+const post = async (p, body) => { const r = await fetch(p, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}); const j = await r.json(); if (!r.ok) throw new Error(j.error || "Request failed"); return j; };
+const get = async (p) => { const r = await fetch(p); const j = await r.json(); if (!r.ok) throw new Error(j.error || "Request failed"); return j; };
+const table = (heads, rows) => rows.length ? `<div class="scroll"><table><thead><tr>${heads.map(h => `<th${h.startsWith("#") ? ' class="num"' : ""}>${esc(h.replace(/^#/, ""))}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td${heads[i].startsWith("#") ? ' class="num"' : ""}>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : '<div class="empty">Nothing on record.</div>';
+
+function seg(el, options, value, onChange) {
+  el = typeof el === "string" ? $(el) : el;
+  el.setAttribute("role", "group");
+  el.innerHTML = options.map(([v, t]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${v === value}">${esc(t)}</button>`).join("");
+  el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
+    el.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); onChange(b.dataset.v); };
+}
+
+/* ---------- tabs ---------- */
+const loaders = {};
+function show(tab) {
+  if (typeof closeSheet === "function") closeSheet();
+  document.querySelectorAll("main > section").forEach(s => s.hidden = s.id !== tab);
+  document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab));
+  if (location.hash !== "#" + tab) history.replaceState(null, "", "#" + tab);
+  loaders[tab] && loaders[tab]();
+  window.scrollTo(0, 0);
+}
+document.addEventListener("click", e => { const j = e.target.closest("[data-jump]"); if (!j) return; const el = document.getElementById(j.dataset.jump); if (!el) return;
+  const ch = el.closest(".chap[hidden]"); if (ch) showChap(ch.dataset.chap);
+  const d = el.closest("details"); if (d) d.open = true; if (el.tagName === "DETAILS") el.open = true; el.scrollIntoView({behavior: "smooth", block: "start"}); });
+addEventListener("scroll", () => $("#toTop").classList.toggle("on", scrollY > 900), {passive: true});
+$("#toTop").onclick = () => scrollTo({top: 0, behavior: "smooth"});
+document.querySelector(".tabs").onclick = e => { const b = e.target.closest("button"); if (b) show(b.dataset.tab); };
+
+window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if (loaders[t] && $("#" + t).hidden) show(t); });
+
+/* ---------- game plan ---------- */
+const BOAT = [["", "Not sure"], ["flipping", "Flip heavy cover"], ["moving", "Cover water"], ["slow", "Fish slowly"], ["offshore", "Go offshore"]];
+const stChip = {have: ["Have it", "b-tournament"], substitute: ["Close substitute", "b-personal"], need: ["Need", "b-baseline"]};
+function seatRows(bs) {
+  return `<div class="list quick">${bs.rods.map(r => { const bits = [r.bait, r.color, r.weight].map(v => v && typeof v === "object" ? topOf(v) : v).filter(Boolean);
+    return `<div class="q" style="cursor:default"><span class="k">${esc(r.rank)}</span><span><span class="t">${esc(r.technique)}${r.fit ? ` <span class="chip ${r.fit === "fits" ? "b-tournament" : "b-baseline"}" style="font-size:11px"><span class="dot"></span>${r.fit === "fits" ? "Fits this boater" : "Hard behind this boater"}</span>` : ""}</span><span class="s">${bits.length ? esc(bits.join(" · ")) : "No bait detail reported"}</span>${r.fit_note ? `<span class="s" style="font-style:italic">${esc(r.fit_note)}</span>` : ""}</span><span class="m">${r.coangler_events ? r.coangler_events + " co-angler" : "no co-angler report"}<br>${n_ev(r.all_events)} in all${r.same_day_events ? `<br>${r.same_day_events} same-style days` : ""}</span></div>`; }).join("")}</div>
+    ${bs.held_back.length ? `<div class="miss"><b>Held back for this boater:</b> ${bs.held_back.map(h => `${esc(h.technique)} (${esc(h.fit_note)})`).join(" ")}</div>` : ""}
+    <div class="miss">${esc(bs.basis)}${bs.same_day ? ` "Same-style days" counts tournaments where boaters reported this style and a co-angler reported the technique (${esc(bs.same_day.tournaments)} such tournaments in all).` : ""}</div>`;
+}
+function tackleRows(tk) {
+  return `<div class="list">${tk.items.map(i => `<div class="row" style="grid-template-columns:150px 1fr"><span><span class="chip ${stChip[i.status][1]}"><span class="dot"></span>${stChip[i.status][0]}</span></span><span><span class="t">${esc(i.technique)}</span><br><span class="s">${i.yours.length ? "Yours: " + esc(i.yours.join("; ")) + ". " : ""}${esc(i.note || "")}</span></span></div>`).join("")}</div>`;
+}
+const plan = {date: "", front: "", lake_trend: "", sky: "", boater: "", trail: "", ramp: "", label: "", wind_dir: ""};
+const DIRS = [["", "Not sure"], ...["N", "NE", "E", "SE", "S", "SW", "W", "NW"].map(d => [d, d])];
+let planEdge = null;
+const setSeg = (id, v) => document.querySelectorAll(id + " button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === (v || "")));
+const basisNote = b => b === "estimated" ? " est." : "";
+const condLine = c => !c ? "" : [c.lake_ft && c.lake_ft[0].toFixed(2) + " ft", c.water_f && Math.round(c.water_f[0]) + " F" + basisNote(c.water_f[1]), c.sky && c.sky[0], c.wind_mph && (c.wind_dir ? c.wind_dir[0] + " " : "") + Math.round(c.wind_mph[0]) + " mph"].filter(Boolean).join(" · ");
+const basisClass = b => b === "tournament evidence" ? "b-tournament" : b === "personal log" ? "b-personal" : b === "baseline suggestion" ? "b-baseline" : "";
+const n_ev = n => `${n} event${n === 1 ? "" : "s"}`;
+const idList = ids => `<div class="idlist">${ids.map(i => `<button data-ev="${esc(i)}">${esc(i)}</button>`).join("")}</div>`;
+function specRow(label, f) {
+  if (f.value == null) return "";
+  const o = f.options;
+  if (!o) return `<dt>${label}</dt><dd title="${esc(f.basis)}"><span class="dot ${basisClass(f.basis)}"></span><span><span class="pick">${esc(f.value)}</span> <span class="cnt">${esc(f.basis)}</span></span></dd>`;
+  const one = x => `${esc(x.text)} <span class="cnt">${n_ev(x.events.length)}${x.maker_only ? ", manufacturer report" : ""}</span>`;
+  return `<dt>${label}</dt><dd><span class="dot b-tournament"></span><span><span class="pick">${one(o[0])}</span>${o.length > 1 ? `<span class="also">Also ${o.slice(1).map(one).join(" · ")}</span>` : ""}</span></dd>`;
+}
+const SPEC = [["Bait", "bait"], ["Color", "color"], ["Weight", "weight"], ["Trailer", "trailer"], ["Line", "line"], ["How", "retrieve"], ["Where", "area_or_cover"]];
+const topOf = f => f.value == null ? null : f.options ? f.options[0].text : f.value;
+function rodCard(r) {
+  const tierCls = r.events.length ? (/manufacturer/.test(r.evidence_tier) ? "b-maker" : "b-tournament") : r.personal_score > 0 ? "b-personal" : "b-baseline";
+  const more = [];
+  if (r.events.length) more.push(`Tournaments behind this rod (${r.events.length}). Tap one to open it.${idList(r.events)}`);
+  if (r.coangler_events.length) more.push(`Reported by a co-angler in ${n_ev(r.coangler_events.length)}.${idList(r.coangler_events)}`);
+  r.personal_logs.forEach(l => more.push(`<b>Your log, ${esc(fmtDate(l.date))}</b> (${esc(l.area)}): ${esc(l.bait)}${l.color ? ", " + esc(l.color) : ""} — ${esc(l.outcome)}${l.counted ? "" : " <i>(another lake; shown, not scored)</i>"}`));
+  more.push(`${esc(r.caveat[0].toUpperCase() + r.caveat.slice(1))}. Score ${esc(r.score)} (tournament ${esc(r.tournament_score)}, your log ${esc(r.personal_score)}).`);
+  const missing = SPEC.filter(([, k]) => r[k].value == null).map(([l]) => l.toLowerCase());
+  return `<article class="card rod" data-anchor id="rod-${esc(r.rank)}"><div class="rank" aria-hidden="true">${esc(r.rank)}</div>
+    <h3>${esc(r.technique)}</h3>
+    <div><span class="chip ${tierCls}"><span class="dot"></span>${esc(r.evidence_tier)}</span>${r.coangler_events.length ? ` <span class="chip b-tournament"><span class="dot"></span>Co-anglers: ${r.coangler_events.length}</span>` : ""}</div>
+    <dl class="spec">${SPEC.map(([l, k]) => specRow(l, r[k])).join("")}</dl>
+    ${missing.length ? `<div class="miss">Not reported: ${esc(missing.join(", "))}.</div>` : ""}
+    ${r.coangler_suggestion ? `<div class="miss"><b>Back-seat tip (a suggestion, not evidence):</b> ${esc(r.coangler_suggestion)}</div>` : ""}
+    <details><summary>Evidence behind this rod</summary><ul>${more.map(m => `<li>${m}</li>`).join("")}</ul></details></article>`;
+}
+function quickRow(r) {
+  const bits = [topOf(r.bait), topOf(r.color), topOf(r.weight)].filter(Boolean);
+  return `<button class="q" data-jump="rod-${esc(r.rank)}"><span class="k">${esc(r.rank)}</span><span><span class="t">${esc(r.technique)}</span><span class="s">${bits.length ? esc(bits.join(" · ")) : "No bait detail reported"}</span></span><span class="m">${r.events.length ? n_ev(r.events.length) : esc(r.evidence_tier)}${r.coangler_events.length ? `<br>${r.coangler_events.length} co-angler` : ""}</span></button>`;
+}
+function areaCard(a) {
+  const few = (xs, n) => xs.length ? esc(xs.slice(0, n).join("; ")) + (xs.length > n ? ` <span class="cnt">+${xs.length - n} more</span>` : "") : U;
+  const cover = a.cover.filter(c => !/^not (stated|disclosed)/i.test(c));
+  const E = planEdge, sp = E ? E.sprays.filter(x => x.area_groups.includes(a.area)) : [];
+  const wk = E && E.wind ? Object.entries(E.wind.groups).find(([k, xs]) => xs.some(p => p.name.toLowerCase() === a.area.toLowerCase() || p.name.toLowerCase().startsWith(a.area.toLowerCase()))) : null;
+  const tags = (wk ? `<span class="chip">${esc({onto: "Wind blows onto it", lee: "In the lee", along: "Wind along it", open: "Open water"}[wk[0]])}</span> ` : "")
+    + sp.map(x => `<span class="chip b-maker">Treated ${esc(fmtDate(x.start_date))}</span> `).join("");
+  return `<div class="card">${tags ? `<div style="margin-bottom:8px">${tags}</div>` : ""}<h3 style="font-size:21px">${esc(a.area)} <span class="cnt">${n_ev(a.events.length)}</span></h3>
+      <dl class="spec" style="margin-top:12px;grid-template-columns:84px 1fr"><dt>Cover</dt><dd>${few(cover, 4)}</dd>${a.depth.length ? `<dt>Depth</dt><dd>${few(a.depth, 3)}</dd>` : ""}<dt>Fished</dt><dd>${few(a.techniques, 4)}</dd></dl>
+      <details style="margin-top:14px"><summary>Events and limits</summary>${idList(a.events)}<p style="margin:10px 0 0">Match ${esc(a.score)}. ${esc(a.limitations.slice(0, 6).join("; "))}${a.limitations.length > 6 ? "; and more" : ""}</p></details></div>`;
+}
+function recentHtml(R) {
+  const span = `${fmtDate(R.from, {month: "short", day: "numeric"})} to ${fmtDate(R.to, {month: "short", day: "numeric"})}`;
+  const w = R.weights.map(x => `${x.days}-day ${x.format_class}: ${lb(x.lately_lb)} <span class="cnt">${n_ev(x.events)}</span> against a usual ${esc(R.season.toLowerCase())} ${lb(x.usual_lb)} <span class="cnt">${n_ev(x.usual_events)}, ${x.change_pct > 0 ? "+" : ""}${x.change_pct}%</span>`);
+  const lake = R.lake ? `The lake went from ${(+R.lake.first.elevation_ft).toFixed(2)} to ${(+R.lake.last.elevation_ft).toFixed(2)} ft over that time.` : "";
+  return `<h2 class="sec" id="s-recent">On the lake lately.</h2><p class="lede">Tournaments in the ${R.days} days before ${R.to === plan.date ? "this date" : "today"} (${esc(span)}). Tournament evidence, newest first.</p>
+    ${R.events.length ? `<div class="list">${R.events.map(e => `<button class="row" data-ev="${esc(e.event_id)}"><span class="d">${esc(fmtDate(e.start_date))}</span><span><span class="t">${esc(e.tournament)}</span><br><span class="s">${e.winner ? esc(e.winner) : "Winner unknown"}${e.days > 1 ? " · " + e.days + "-day" : ""}${e.techniques.length ? " · " + esc(e.techniques.join(", ")) : " · no bait report"}${e.areas.length ? " · " + esc(e.areas.join(", ")) : ""}</span></span><span class="w" style="font-size:15px">${e.winning_weight_lb == null ? "" : lb(e.winning_weight_lb)}</span></button>`).join("")}</div>` : `<div class="empty">No tournament results on record in that window.</div>`}
+    ${w.length ? `<div class="note"><b>Weights against the usual for the season:</b><br>${w.join("<br>")}<br><span class="cnt">One or two events is a very small sample; a single big bag moves these a lot.</span></div>` : ""}
+    ${R.techniques.length ? `<div class="note"><b>Reported lately:</b> ${R.techniques.map(x => `${esc(x.technique)} <span class="cnt">${n_ev(x.events.length)}</span>`).join(" · ")}. From ${R.with_baits} of ${R.events.length} tournaments with a bait report. ${lake}</div>` : lake ? `<div class="note">${lake}</div>` : ""}`;
+}
+const FRONT_GROUP = {ahead: "Ahead of a front or front day", front: "Ahead of a front or front day", after1: "1 to 2 days after a front", after2: "1 to 2 days after a front", after3: "3 to 6 days after a front", after4: "3 to 6 days after a front", settled: "A week or more since a front"};
+const pct = v => v == null ? "—" : Math.round(v * 100) + "%";
+function usualHtml(E, t) {
+  const C = E.usual, W = E.water_temp;
+  if (!C) return "";
+  const tile = (n, l) => `<div class="card stat"><div class="n" style="font-size:30px">${n}</div><div class="l">${l}</div></div>`;
+  const fy = C.front_years, near = C.front_phase.filter(p => ["front", "after1", "after2", "after3"].includes(p.key)).reduce((a, p) => a + p.years, 0);
+  const L = C.lake, R = C.releases, sw = W && W.same_weeks;
+  return `<h2 class="sec" id="s-usual">What ${esc(fmtDate(t.date, {month: "long", day: "numeric"}))} usually looks like.</h2>
+    <p class="lede">${esc(C.window)} in every year from ${esc(C.years)}: ${esc(C.days)} days. Before the forecast reaches the date, this is the picture to plan from.</p>
+    <div class="grid g4" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
+      ${tile(`${C.air_low_f.median}–${C.air_high_f.median}<small> °F</small>`, `Usual low to high<br><span class="cnt">highs ${C.air_high_f.low10}–${C.air_high_f.high90}, lows ${C.air_low_f.low10}–${C.air_low_f.high90} in 8 of 10 days</span>`)}
+      ${tile(`${C.wind_mph.median}<small> mph</small>`, `Usual daytime wind<br><span class="cnt">15 mph or more on ${pct(C.wind_mph.share_15)} of days; under 8 on ${pct(C.wind_mph.share_under_8)}</span>`)}
+      ${tile(`${near} <small>of ${fy}</small>`, `Years with a front on the day or in the 3 days before<br><span class="cnt">front day itself: ${C.front_phase.find(p => p.key === "front").years} years</span>`)}
+      ${tile(pct(C.rain_share), `Days with rain in fishing hours<br><span class="cnt">0.05 in or more</span>`)}
+      ${L ? tile(`${L.median_ft.toFixed(2)}<small> ft</small>`, `Usual lake level (${L.years} years, ${L.low_ft}–${L.high_ft})${L.latest ? `<br><span class="cnt">now ${L.latest.ft} ft (${esc(fmtDate(L.latest.date, {month: "short", day: "numeric"}))}): higher than ${L.latest_rank_pct}% of years</span>` : ""}`) : ""}
+      ${R ? tile(`${R.median_cfs.toLocaleString()}<small> cfs</small>`, `Usual water let out (${R.years} years)<br><span class="cnt">${R.low_cfs.toLocaleString()} to ${R.high_cfs.toLocaleString()}</span>`) : ""}
+      ${sw ? tile(`${Math.round(sw.median_f)}<small> °F</small>`, `Usual lake surface, satellite (${sw.images} images)<br><span class="cnt">${Math.round(sw.low_f)}–${Math.round(sw.high_f)}; latest ${Math.round(W.temp_f)} °F on ${esc(fmtDate(W.date, {month: "short", day: "numeric"}))}</span>`) : ""}
+    </div>
+    <div class="grid g3" style="margin-top:14px">
+      <div class="card"><b>Front cycle on this date</b> <span class="cnt">${fy} years</span>${stBars(C.front_phase.map(p => ({label: p.label, v: p.years, events: 99})), b => b.v, Math.max(1, ...C.front_phase.map(p => p.years)), b => `${b.v} yr`)}</div>
+      <div class="card"><b>Wind from</b> <span class="cnt">days with a steady direction</span>${stBars(C.wind_from.map(x => ({label: x.label, v: x.share, events: 99})), b => b.v, Math.max(.01, ...C.wind_from.map(x => x.share)), b => pct(b.v))}</div>
+      <div class="card"><b>Sky in fishing hours</b>${stBars(C.sky.map(x => ({label: x.label, v: x.share, events: 99})), b => b.v, Math.max(.01, ...C.sky.map(x => x.share)), b => pct(b.v))}</div>
+    </div>
+    <div class="miss">${esc(C.basis)} The model point is over open water, so nights read milder than on shore.${L ? " " + esc(L.basis) : ""}${R ? " " + esc(R.basis) : ""}${W ? " Lake surface temperature: Landsat thermal images, estimated." : ""}</div>`;
+}
+function runupHtml(E, t) {
+  const R = E.runup, F = E.fronts;
+  if (!R && !F) return "";
+  let top = "";
+  if (R && R.days.length) {
+    const lo = Math.min(...R.days.flatMap(d => [d.t_mean, d.normal])) - 3, hi = Math.max(...R.days.flatMap(d => [d.t_mean, d.normal])) + 3, Wd = 56, H = 120;
+    const y = v => (H - 18) - (v - lo) / (hi - lo) * (H - 30);
+    const svg = `<svg viewBox="0 0 ${Wd * R.days.length} ${H}" style="width:100%;max-width:520px;height:auto;display:block;margin-top:10px" role="img" aria-label="Daily mean air temperature against normal for the week before">
+      <polyline fill="none" stroke="var(--gray)" stroke-dasharray="4 4" stroke-width="2" points="${R.days.map((d, i) => `${i * Wd + Wd / 2},${y(d.normal).toFixed(1)}`).join(" ")}"/>
+      <polyline fill="none" stroke="var(--accent)" stroke-width="3" points="${R.days.map((d, i) => `${i * Wd + Wd / 2},${y(d.t_mean).toFixed(1)}`).join(" ")}"/>
+      ${R.days.map((d, i) => `<circle cx="${i * Wd + Wd / 2}" cy="${y(d.t_mean).toFixed(1)}" r="${d.front ? 7 : 4}" fill="${d.front ? "var(--orange)" : "var(--accent)"}" ${d.forecast ? 'fill-opacity=".45"' : ""}/><text x="${i * Wd + Wd / 2}" y="${H - 2}" text-anchor="middle" font-size="11" fill="var(--sub)">${esc(fmtDate(d.date, {month: "numeric", day: "numeric"}))}</text><text x="${i * Wd + Wd / 2}" y="${(y(d.t_mean) - 10).toFixed(1)}" text-anchor="middle" font-size="11" fill="var(--text)">${Math.round(d.t_mean)}</text>`).join("")}</svg>`;
+    const ph = R.phase;
+    top = `<div class="card"><b>${R.complete ? esc(R.label) : "The week before, as far as it is known"}</b>${R.complete ? ` <span class="cnt">${R.air_vs_normal_f > 0 ? "+" : ""}${esc(R.air_vs_normal_f)} °F against normal · ${R.fronts} front${R.fronts === 1 ? "" : "s"}</span>` : ""}
+      ${svg}<p style="font-size:13px;color:var(--sub);margin:6px 0 0">Daily mean air, °F. Solid line this year, dashed normal. <span style="color:var(--orange)">●</span> a front day. Faded dots are forecast.</p>
+      ${ph ? `<p style="margin:10px 0 0;font-size:15px"><b>${esc(fmtDate(t.date, {month: "short", day: "numeric"}))}: ${esc(ph.label)}</b>${ph.from_forecast ? " (from the forecast)" : ""}${!ph.certain_ahead ? ". The forecast does not yet reach two days past the date, so a front just after it would not show." : "."}</p>` : `<p style="margin:10px 0 0;font-size:15px">The forecast does not reach ${esc(fmtDate(t.date, {month: "short", day: "numeric"}))} yet, so its place in the front cycle is not known.</p>`}</div>`;
+  } else if (R) {
+    const wk = new Date(new Date(t.date + "T12:00:00") - 7 * 864e5).toISOString().slice(0, 10);
+    top = `<div class="note">The weather is known to ${esc(fmtDate(R.known_until))}; the week before this date starts ${esc(fmtDate(wk))}. The usual picture above stands in until the forecast reaches it.${R.forecast_error ? " The forecast could not be reached from here." : ""}</div>`;
+  }
+  const mine = R && R.phase ? FRONT_GROUP[R.phase.key] : null;
+  const rows = F ? F.by_phase.map(g => [`${g.label === mine ? "<b>" : ""}${esc(g.label)}${g.label === mine ? "</b> <span class=\"chip b-tournament\"><span class=\"dot\"></span>This date</span>" : ""}`, esc(g.tournaments), g.weight_vs_usual_pct == null ? U : `${g.weight_vs_usual_pct > 0 ? "+" : ""}${g.weight_vs_usual_pct}%<br><span class="cnt">${g.with_weight} with a weight</span>`, g.techniques.slice(0, 3).map(x => `${esc(x.technique)} <span class="cnt">${pct(x.share)}</span>`).join("<br>") || U]) : [];
+  return `<h2 class="sec" id="s-runup">The week before, and the front cycle.</h2>
+    <p class="lede">How the days leading in compare with normal, and what past tournaments looked like at the same point after a front.</p>
+    ${top}
+    ${F ? `<div class="card" style="margin-top:14px"><b>Past tournaments by front cycle</b> <span class="cnt">October to April, first day · ${F.tournaments} tournaments</span>
+      ${table(["Front cycle", "#Tournaments", "#Winning weight vs usual", "Most reported (share of those with baits)"], rows)}
+      <div class="miss">${esc(F.basis)} Fronts found this way match ${F.check.found} of the ${F.check.reported} fronts named in reports (${pct(F.check.any_tournament)} of all tournaments have one that close by chance). ${esc(F.method)}</div></div>` : ""}`;
+}
+function holdHtml(H) {
+  const row = t => [esc(t.name) + `<br><span class="cnt">${esc(t.family)} · ${esc(t.detail)}</span>`, esc(t.p), esc(t.q), t.survives ? '<span class="chip b-tournament">holds up</span>' : '<span class="cnt">could be luck</span>'];
+  return `<p class="lede">${H.tests} chance tests across the app. ${H.raw_under_05} came in under 0.05, where luck alone would give about ${H.expected_by_luck}. After correcting for the number of tests, <b>${H.survive.length ? H.survive.length + " hold up" : "none holds up"}</b>.</p>
+    ${H.survive.length ? `<div class="card">${table(["Finding", "#p", "#Corrected", ""], H.survive.map(row))}</div>` : ""}
+    <details class="fold"${H.survive.length ? "" : " open"}><summary>Closest to holding up <small>${Math.min(H.rest.length, 15)}</small></summary><div class="body">${table(["Finding", "#p", "#Corrected", ""], H.rest.slice(0, 15).map(row))}</div></details>
+    <div class="miss">${esc(H.basis)} A corrected value at or under ${H.q} holds up. ${esc(H.note)}</div>`;
+}
+function clockStudy(C) {
+  const S = C.solunar, W = C.weather, v = x => ({holds: "More than chance", hint: "Hint", none: "No more than chance", "too few": "Too few times"}[x] || x);
+  const sol = S.any ? table(["Solunar periods", "#Bite times inside", "#By chance", "#p", "Verdict"], [["Any", "major", "minor"].map((k, i) => [k === "Any" ? "Any period" : k === "major" ? "Major (moon overhead or underfoot)" : "Minor (moonrise or moonset)",
+    `${S[k.toLowerCase()].inside} of ${S.times}`, pct(S[k.toLowerCase()].chance_share), S[k.toLowerCase()].p, i === 0 ? esc(S.verdict_text) : ""])].flat()) : `<div class="note">Too few clock times.</div>`;
+  const wrow = (kind, lab) => { const X = W[kind]; if (!X || !X.wind) return [[esc(lab), `${X ? X.times : 0}`, "—", "—", "Too few times"]];
+    return ["wind", "cloud"].map(k => [esc(lab) + (k === "wind" ? ": wind" : ": cloud"), esc(X.times), `${X[k].mean_change > 0 ? "+" : ""}${X[k].mean_change} ${k === "wind" ? "mph" : "points"}<br><span class="cnt">rose ${X[k].rose}, fell ${X[k].fell}</span>`, `${X[k].usual_change > 0 ? "+" : ""}${X[k].usual_change}`, `${esc(v(X[k].verdict))} <span class="cnt">p ${X[k].p}</span>`]); };
+  return `<h3 style="margin-top:22px">Do the reported bite times follow the moon, or the weather?</h3>
+    <div class="card"><b>Solunar periods</b> <span class="cnt">${S.times} clock times from ${S.tournaments || 0} tournaments</span>${sol}<div class="miss">${esc(S.basis || "")}</div></div>
+    <div class="card" style="margin-top:14px"><b>Wind and cloud around the moment</b> <span class="cnt">change from an hour before to an hour after</span>
+      ${table(["When", "#Times", "#Change then", "#Usual change", "Verdict"], [...wrow("on", "Fish or bite started"), ...wrow("off", "Bite ended")])}
+      <div class="miss">${esc(W.basis)} About 20 times is a small sample: only a strong effect would show.</div></div>`;
+}
+function frontStudy(F) {
+  if (!F) return "";
+  const row = g => [esc(g.label), esc(g.tournaments), g.weight_vs_usual_pct == null ? U : `${g.weight_vs_usual_pct > 0 ? "+" : ""}${g.weight_vs_usual_pct}%`, g.techniques.slice(0, 4).map(x => `${esc(x.technique)} <span class="cnt">${x.tournaments} of ${g.with_baits}</span>`).join("<br>") || U];
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `<h2 class="sec" id="st-front">Fronts and the week before.</h2><p class="lede">October to April tournaments, placed in the front cycle by the weather on their first day.</p>
+    ${table(["Front cycle", "#Tournaments", "#Winning weight vs usual", "Most reported"], F.by_phase.map(row))}
+    <div style="margin-top:14px">${table(["Week before", "#Tournaments", "#Winning weight vs usual", "Most reported"], F.by_week.map(row))}</div>
+    <div class="card" style="margin-top:14px"><b>Fronts a year, by month</b> <span class="cnt">found in the weather since 2000</span>${stBars(F.fronts_per_year.map(m => ({label: months[m.month - 1], v: m.per_year, events: 99})), b => b.v, Math.max(.1, ...F.fronts_per_year.map(m => m.per_year)), b => b.v.toFixed(1))}</div>
+    <div class="miss">Whether a technique goes with the front cycle or the week before is tested with the other conditions above. ${esc(F.basis)} Fronts found this way match ${F.check.found} of the ${F.check.reported} fronts named in reports (${pct(F.check.any_tournament)} of all tournaments by chance). ${esc(F.method)}</div>`;
+}
+function replayHtml(R) {
+  if (!R || !R.days.length) return '<div class="empty">No hourly weather on record for these days.</div>';
+  const day = d => {
+    const hs = d.hours, Wd = 40, H = 170, x = i => i * Wd + Wd / 2;
+    const tl = Math.min(...hs.map(h => h.temp_f)) - 2, th = Math.max(...hs.map(h => h.temp_f)) + 2, ty = v => 70 - (v - tl) / Math.max(1, th - tl) * 55;
+    const wm = Math.max(20, ...hs.map(h => h.gust_mph || h.wind_mph)), wy = v => 150 - v / wm * 60;
+    const pl = Math.min(...hs.map(h => h.pressure_hpa)), ph = Math.max(...hs.map(h => h.pressure_hpa));
+    const svg = `<svg viewBox="0 0 ${Wd * hs.length} ${H + 14}" style="width:100%;height:auto;display:block" role="img" aria-label="Hourly weather on ${esc(d.date)}">
+      ${hs.map((h, i) => `<rect x="${i * Wd}" y="0" width="${Wd}" height="${H - 6}" fill="var(--gray)" opacity="${(h.cloud_pct / 100 * .18).toFixed(3)}"/>`).join("")}
+      ${hs.map((h, i) => `<rect x="${x(i) - 9}" y="${wy(h.wind_mph).toFixed(1)}" width="18" height="${(150 - wy(h.wind_mph)).toFixed(1)}" rx="3" fill="var(--accent)" opacity=".75"/>${h.gust_mph ? `<line x1="${x(i) - 9}" x2="${x(i) + 9}" y1="${wy(h.gust_mph).toFixed(1)}" y2="${wy(h.gust_mph).toFixed(1)}" stroke="var(--accent)" stroke-width="2"/>` : ""}<text x="${x(i)}" y="${(wy(h.wind_mph) - 4).toFixed(1)}" text-anchor="middle" font-size="10" fill="var(--text)">${h.wind_mph}</text><text x="${x(i)}" y="163" text-anchor="middle" font-size="10" fill="var(--sub)">${esc(h.wind_from)}</text>`).join("")}
+      <polyline fill="none" stroke="var(--orange)" stroke-width="2.5" points="${hs.map((h, i) => `${x(i)},${ty(h.temp_f).toFixed(1)}`).join(" ")}"/>
+      ${hs.map((h, i) => `<text x="${x(i)}" y="${(ty(h.temp_f) - 6).toFixed(1)}" text-anchor="middle" font-size="10" fill="var(--orange)">${h.temp_f}°</text><text x="${x(i)}" y="${H + 12}" text-anchor="middle" font-size="10" fill="var(--sub)">${(h.hour - 1) % 12 + 1}${h.hour < 12 ? "a" : "p"}</text>`).join("")}
+      ${hs.some(h => h.rain_in > 0) ? hs.map((h, i) => h.rain_in > 0 ? `<text x="${x(i)}" y="12" text-anchor="middle" font-size="10" fill="var(--accent)">${h.rain_in}"</text>` : "").join("") : ""}</svg>`;
+    const sm = (R.sun_moon || []).find(x => x && x.date === d.date);
+    return `<div style="margin-top:14px"><b>${esc(fmtDate(d.date, {weekday: "short", month: "short", day: "numeric"}))}</b> <span class="chip">${esc(d.phase)}</span>${sm ? `<br><span class="cnt">Sunrise ${esc(sm.sunrise)} · solunar ${esc(sm.periods.filter(p => p.in_fishing_hours).map(p => `${p.kind} ${p.from}–${p.to}`).join(", ") || "none in fishing hours")} (calculated)</span>` : ""} <span class="cnt">pressure ${pl.toFixed(0)}–${ph.toFixed(0)} hPa${hs[hs.length - 1].pressure_hpa - hs[0].pressure_hpa >= 1.5 ? ", rising" : hs[hs.length - 1].pressure_hpa - hs[0].pressure_hpa <= -1.5 ? ", falling" : ", steady"}</span><div class="scroll" style="margin-top:6px">${svg}</div></div>`;
+  };
+  return `${R.days.map(day).join("")}
+    <p style="font-size:13px;color:var(--sub);margin:8px 0 0"><span style="color:var(--orange)">Line</span>: air °F. <span style="color:var(--accent)">Bars</span>: wind mph (tick: gusts), direction below. Grey shading: cloud. 5 am to 6 pm.</p>
+    ${R.timing.length ? `<div class="list" style="margin-top:10px">${R.timing.map(m => `<div class="row" style="grid-template-columns:1fr;cursor:default"><span><span class="t">${esc(m.how)}</span>${m.big_fish ? ' <span class="chip">big fish</span>' : ""}<br><span class="s">“${esc(m.words)}”</span></span></div>`).join("")}</div>` : '<p class="miss">No report on file says when the fish bit.</p>'}
+    <div class="miss">${R.fronts.length ? `Fronts found in the 10 days before and during: ${esc(R.fronts.map(f => fmtDate(f, {month: "short", day: "numeric"})).join(", "))}. ` : "No front found in the 10 days before. "}${esc(R.basis)}</div>`;
+}
+function timeLean(sp) {
+  if (sp.tournaments < 8) return "Too few reports to say which way it leans.";
+  if (sp.early_only >= 1.5 * Math.max(sp.later_only, 1) && sp.early_only - sp.later_only >= 3) return "More reports had the good bite early than late.";
+  if (sp.later_only >= 1.5 * Math.max(sp.early_only, 1) && sp.later_only - sp.early_only >= 3) return "More reports had the good bite later in the day than early.";
+  return "No clear lean between early and late.";
+}
+function timingHtml(T, season) {
+  const F = T.focus, sp = F.split, B = T.big_fish;
+  const bars = (x, n) => stBars(x.windows.map(w => ({label: w.label, v: w.tournaments, events: n})), b => b.v, Math.max(n, 1), b => `${b.v} of ${n}`);
+  return `<h2 class="sec" id="s-time">When they bit.</h2><p class="lede">What ${esc(season.toLowerCase())} reports say about the time of day the fish came. Counts are tournaments.</p>
+    ${F.tournaments ? `<div class="grid g2"><div class="card"><b>${esc(season)}: when the good bite was</b> <span class="cnt">${F.tournaments} tournaments</span>${bars(F, F.tournaments)}
+        <p style="margin:12px 0 0;font-size:14px">Early only (before 11): <b>${sp.early_only}</b> · later only: <b>${sp.later_only}</b> · both: <b>${sp.both}</b>. ${esc(timeLean(sp))}</p></div>
+      <div class="card"><b>Big fish, all seasons</b> <span class="cnt">${B.tournaments} tournaments</span>${bars(B, B.tournaments)}
+        <p style="margin:12px 0 0;font-size:14px">When a report placed a kicker or big bass in the day. Memorable moments get written down more than ordinary ones.</p></div></div>
+      <details class="fold"><summary>What the reports said <small>${F.quotes.length}</small></summary><div class="body"><div class="list">${F.quotes.map(q => `<button class="row" data-ev="${esc(q.event_id)}"><span class="d">${esc(fmtDate(q.date) || "")}</span><span><span class="t">${esc(q.how)}</span>${q.big_fish ? ' <span class="chip">big fish</span>' : ""}${q.co_angler ? ' <span class="chip b-personal">co-angler</span>' : ""}<br><span class="s">“${esc(q.words)}” · ${esc(q.tournament)}</span></span></button>`).join("")}</div></div></details>`
+      : `<div class="note">No ${esc(season.toLowerCase())} report on file says when the fish bit.</div>`}
+    <div class="miss">${esc(T.basis)}</div>`;
+}
+const rng = (a, b) => a === b ? `${a}` : `${a}–${b}`;
+function depthHtml(D, A, t) {
+  if (!D && !A) return "";
+  const L = D ? D.level_ft : A.level_ft;
+  const rows = D ? D.spots.filter(x => x.now_ft).map(x => `<button class="row" data-ev="${esc(x.event_id)}"><span class="d">${esc(fmtDate(x.date))}<br>lake ${x.lake_then_ft.toFixed(2)}</span><span><span class="t">${esc(x.area || "Area not named")}</span><br><span class="s">“${esc(x.words)}”</span></span><span class="w" style="font-size:15px;text-align:right">${esc(rng(x.now_ft[0], x.now_ft[1]))} ft<small>was ${esc(rng(x.then_ft[0], x.then_ft[1]))}</small></span></button>`) : [];
+  const band = A && A.band, bandN = A ? (A.bands.find(b => b.band === band) || {}).tournaments : 0;
+  const arows = A ? A.areas.slice(0, 14).map(a => [esc(a.area), ...a.by_band.map(b => `${b.tournaments} <span class="cnt">of ${b.of}</span>`), a.lean ? `<span class="chip ${a.lean.startsWith("more") ? "b-tournament" : ""}">${esc(a.lean)}</span>` : ""]) : [];
+  return `<h2 class="sec" id="s-depth">Past spots at ${L == null ? "this" : esc((+L).toFixed(2)) + " ft"} lake level.</h2>
+    <p class="lede">${D && D.level_date ? `The lake gauge read ${esc((+L).toFixed(2))} ft on ${esc(fmtDate(D.level_date))}. Enter a lake level above to try another.` : "From the lake level entered above."} Reported depths moved to this level, and which areas produced when the lake was here.</p>
+    ${rows.length ? `<div class="card"><b>How deep the reported spots would be now</b> <span class="cnt">${rows.length} reported depths · now, and what it was</span><div class="list" style="margin-top:10px">${rows.join("")}</div>
+      <div class="miss">${esc(D.basis)}</div></div>` : ""}
+    ${arows.length ? `<div class="card" style="margin-top:14px"><b>Areas by lake level</b> <span class="cnt">${band ? `this date: ${esc(band)}, ${bandN} tournaments` : ""}</span>${table(["Area", ...A.bands.map(b => "#" + b.band), "At this level"], arows)}
+      <div class="miss">${esc(A.basis)}</div></div>` : ""}`;
+}
+function bigBassHtml(B, t) {
+  if (!B || !B.all) return "";
+  const S = B.season || B.all, mo = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const tile = (n, l) => `<div class="card stat"><div class="n" style="font-size:30px">${n}</div><div class="l">${l}</div></div>`;
+  return `<h2 class="sec" id="s-bigbass">What it takes for big bass.</h2><p class="lede">The heaviest fish of each tournament on file${B.season ? `, ${esc(mo[B.window[0] - 1])} to ${esc(mo[B.window[2] - 1])}, all years` : ""}. For deciding on the big-bass pot.</p>
+    <div class="grid g4" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
+      ${tile(`${S.median_lb.toFixed(2)}<small> lb</small>`, `Usual big bass<br><span class="cnt">${S.tournaments} tournaments, ${S.low_lb.toFixed(2)}–${S.high_lb.toFixed(2)}</span>`)}
+      ${S.one_day_median_lb ? tile(`${S.one_day_median_lb.toFixed(2)}<small> lb</small>`, `One-day events only<br><span class="cnt">${S.one_day} tournaments</span>`) : ""}
+      ${S.would_win.filter(w => w.lb >= 6).map(w => tile(pct(w.share), `${w.lb === 8 ? "An" : "A"} ${w.lb} lb fish would have taken big bass`)).join("")}
+    </div>
+    <div class="grid g2" style="margin-top:14px"><div class="card"><b>By month</b> <span class="cnt">median, all years</span>${stBars(B.months.map(m => ({label: mo[m.month - 1] + ` (${m.tournaments})`, v: m.median_lb, events: 99})), b => b.v, Math.max(...B.months.map(m => m.median_lb)), b => b.v.toFixed(2))}</div>
+      <div class="card"><b>By division</b> <span class="cnt">median, all months</span>${table(["Division", "#Tournaments", "#Median", "#Top"], B.divisions.map(x => [esc(x.division), esc(x.tournaments), lb(x.median_lb), lb(x.high_lb)]))}</div></div>
+    <div class="miss">${esc(B.basis)}</div>`;
+}
+function sunMoonHtml(M) {
+  if (!M) return "";
+  return `<div class="card" style="margin-top:14px"><b>Sun and moon</b> <span class="cnt">calculated</span>
+    <p style="margin:8px 0 0;font-size:15px">Sunrise ${esc(M.sunrise)} · sunset ${esc(M.sunset)} · moonrise ${esc(M.moonrise || "none")} · moonset ${esc(M.moonset || "none")}</p>
+    <p style="margin:6px 0 0;font-size:15px">Solunar periods in fishing hours: ${M.periods.filter(p => p.in_fishing_hours).map(p => `<b>${esc(p.kind)}</b> ${esc(p.from)}–${esc(p.to)}`).join(" · ") || "none"}</p>
+    <div class="miss">${esc(M.basis)} Whether reported bites on this lake fall in these periods is tested under Conditions → Time of day.</div></div>`;
+}
+function grassHtml(G) {
+  if (!G || !G.areas.length) return "";
+  const spark = tr => { if (tr.length < 2) return ""; const W = 120, H = 28, t0 = +new Date(tr[0].date), t1 = +new Date(tr[tr.length - 1].date);
+    return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${tr.map(x => `${((+new Date(x.date) - t0) / Math.max(1, t1 - t0) * (W - 4) + 2).toFixed(1)},${(H - 2 - x.green * (H - 4)).toFixed(1)}`).join(" ")}"/></svg>`; };
+  return `<div class="card" style="margin-top:14px"><h3 style="font-size:19px">Green cover from satellite <span class="cnt">grass, pads and floating mats</span></h3>
+    ${table(["Area", "#Latest", "#Before", "#Usual for the time of year", "Last 13 months", "Flag"], G.areas.map(a => [esc(a.area),
+      `${pct(a.latest.green)}<br><span class="cnt">${esc(fmtDate(a.latest.date, {month: "short", day: "numeric"}))}</span>`,
+      a.previous ? `${pct(a.previous.green)}<br><span class="cnt">${esc(fmtDate(a.previous.date, {month: "short", day: "numeric"}))}</span>` : U,
+      a.usual_green == null ? U : `${pct(a.usual_green)}<br><span class="cnt">${a.same_time_readings} images</span>`, spark(a.trend),
+      a.flags.map(f => `<span class="chip">${esc(f)}</span>`).join(" ")]))}
+    <div class="miss">Share of the lake water around each mapped place that reads green. A change of ${Math.round(G.change * 100)} points or more is flagged. ${esc(G.basis)}</div></div>`;
+}
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const verdictChip = v => v === "holds" ? '<span class="chip b-tournament">more than chance</span>' : v === "hint" ? '<span class="chip">hint</span>' : '<span class="cnt">no more than chance</span>';
+function spawnHtml(S, t) {
+  if (!S || !S.months.length) return "";
+  const rows = S.months.map(m => [esc(MON[m.month - 1]) + (t && +t.date.slice(5, 7) === m.month ? ' <span class="chip b-tournament"><span class="dot"></span>This date</span>' : ""), esc(m.tournaments), ...["Prespawn", "Spawning", "Postspawn"].map(k => m[k] ? `${m[k]} <span class="cnt">${pct(m[k] / m.tournaments)}</span>` : '<span class="cnt">0</span>')]);
+  return `<h2 class="sec" id="s-spawn">The spawn.</h2><p class="lede">How often reports mention prespawn, spawning fish or beds, and postspawn, by month. ${S.with_mentions} tournaments mention it.</p>
+    <div class="grid g2"><div class="card">${table(["Month", "#Tournaments", "#Prespawn", "#Spawning or beds", "#Postspawn"], rows)}</div>
+      <div class="card"><b>At each stage</b>${S.stages.map(x => `<p style="margin:10px 0 0;font-size:15px"><b>${esc(x.stage)}</b> <span class="cnt">${x.tournaments} tournaments</span><br>${x.water_f ? `Water ${x.water_f.low}–${x.water_f.high} °F, usually about ${x.water_f.median}. ` : ""}${x.techniques.length ? "Reported: " + x.techniques.map(y => `${esc(y.technique)} <span class="cnt">${y.tournaments}</span>`).join(", ") : ""}</p>`).join("")}</div></div>
+    ${S.near && S.near.length ? `<details class="fold"><summary>What reports said around this time of year <small>${S.near.length}</small></summary><div class="body"><div class="list">${S.near.map(q => `<button class="row" data-ev="${esc(q.event_id)}"><span class="d">${esc(fmtDate(q.date))}</span><span><span class="t">${esc(q.stages.join(", "))}</span><br><span class="s">“${esc(q.q)}”</span></span></button>`).join("")}</div></div></details>` : ""}
+    <div class="miss">${esc(S.basis)}</div>`;
+}
+function colorHtml(C) {
+  if (!C || !C.tournaments) return "";
+  const split = sp => `<div class="card"><b>By ${esc(sp.label.toLowerCase())}</b> <span class="cnt">${sp.tournaments} tournaments</span>
+    ${table(["Color family", ...sp.groups.map(g => "#" + g.group), "Test"], sp.families.map(f => [esc(f.family), ...f.groups.map(g => `${g.reported} <span class="cnt">of ${g.of}</span>`), verdictChip(f.verdict) + ` <span class="cnt">p ${f.p}</span>`]))}</div>`;
+  return `<details class="fold" id="s-color"><summary>Color by water and sky <small>${C.tournaments} tournaments name a color</small></summary><div class="body"><p>Which color families winners reported, and whether that changed with water clarity or sky.</p>
+    <div class="card" style="box-shadow:none;padding:0"><b>All tournaments</b>${stBars(C.overall.map(f => ({label: f.family, v: f.share, events: 99})), b => b.v, 1, b => pct(b.v))}</div>
+    <div class="grid g2" style="margin-top:14px">${C.splits.map(split).join("")}</div>
+    <div class="miss">${esc(C.basis)} ${C.tests} tests.</div></div></details>`;
+}
+function coHtml(Co) {
+  if (!Co || !Co.all) return "";
+  const S = Co.near || Co.all, tile = (n, l) => `<div class="card stat"><div class="n" style="font-size:30px">${n}</div><div class="l">${l}</div></div>`;
+  return `<h2 class="sec" id="s-co">What the back seat weighed.</h2><p class="lede">Co-angler results on file${Co.near ? `, ${esc(MON[Co.window[0] - 1])} to ${esc(MON[Co.window[2] - 1])}` : ""}: ${S.tournaments} tournaments, per day.</p>
+    <div class="grid g4" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
+      ${[1, 3, 5].filter(k => S.per_day[k] != null).map(k => tile(`${S.per_day[k].toFixed(2)}<small> lb</small>`, `${k === 1 ? "Won" : k === 3 ? "3rd place" : "5th place"}, per day`)).join("")}
+      ${S.avg_fish_lb ? tile(`${S.avg_fish_lb.toFixed(2)}<small> lb</small>`, "Average fish of listed finishers") : ""}
+      ${S.bag_fish_per_day ? tile(`${S.bag_fish_per_day}`, "Fish a day in the leaders' bags") : ""}
+    </div>
+    <div class="card" style="margin-top:14px"><b>Winning co-angler weight per day, by month</b>${stBars(Co.months.filter(m => m.per_day[1] != null).map(m => ({label: `${MON[m.month - 1]} (${m.tournaments})`, v: m.per_day[1], events: 99})), b => b.v, Math.max(...Co.months.map(m => m.per_day[1] || 0)), b => b.v.toFixed(2))}</div>
+    <div class="miss">${esc(Co.basis)}</div>`;
+}
+function runsHtml(R) {
+  if (!R || !R.ramps.length) return "";
+  return `<details class="fold"><summary>Where boats went from each launch <small>${R.ramps.length} ramps</small></summary><div class="body"><div class="grid g2">${R.ramps.map(r => `<div class="card"><b>${esc(r.ramp)}</b> <span class="cnt">${r.tournaments} tournaments${r.median_miles != null ? `, usual run about ${r.median_miles} mi straight-line` : ""}</span>
+      ${r.areas.length ? `<ul style="margin:8px 0 0;padding-left:18px;font-size:15px">${r.areas.map(a => `<li>${esc(a.area)} <span class="cnt">${a.tournaments}${a.miles != null ? ` · ${a.miles} mi` : ""}</span></li>`).join("")}</ul>` : '<p class="cnt">No areas named in these reports.</p>'}</div>`).join("")}</div><div class="miss">${esc(R.basis)}</div></div></details>`;
+}
+function matsHtml(M) {
+  if (!M) return "";
+  return `<div class="card" style="margin-top:14px"><h3 style="font-size:19px">Where floating plants may pile up <span class="cnt">wind from the ${esc(M.from)}${M.mph != null ? `, ${esc(M.mph)} mph` : ""}</span></h3>
+    ${M.areas.length ? `<div class="list" style="margin-top:8px">${M.areas.map(a => `<div class="row" style="cursor:default"><span class="d">${pct(a.green)} green<br>${esc(fmtDate(a.date, {month: "short", day: "numeric"}))}</span><span><span class="t">${esc(a.area)}</span><br><span class="s">${a.side === "onto" ? "Wind blows onto this shore" : "Wind runs along this shore"}${a.rising ? " · greener than the image before" : ""}</span></span></div>`).join("")}</div>` : '<p style="margin:8px 0 0;font-size:15px">No mapped area with a satellite reading sits on the shore this wind blows onto.</p>'}
+    <div class="miss">${esc(M.basis)}</div></div>`;
+}
+function ownHtml(O, style) {
+  if (!O.debriefs.length) return `<h2 class="sec" id="s-own">Your own days.</h2><div class="note">No tournament debriefs yet. After each tournament, add one under My Log: what your boater did, what you threw, and what got bit. They show here and count toward the ranking as your own evidence.</div>`;
+  return `<h2 class="sec" id="s-own">Your own days.</h2><p class="lede">${O.debriefs.length} tournament debrief${O.debriefs.length > 1 ? "s" : ""}${style ? `, ${O.same_boater} behind a boater fishing this way` : ""}. Your own evidence, kept apart from tournament reports.</p>
+    <div class="list">${O.baits.map(b => `<div class="row"><span class="d">${b.keepers} keeper${b.keepers === 1 ? "" : "s"}<br>${b.bites} bite${b.bites === 1 ? "" : "s"}</span><span><span class="t">${esc(b.technique)}</span><br><span class="s">Thrown in ${b.tournaments} tournament${b.tournaments > 1 ? "s" : ""}${b.blank ? ` · no bites in ${b.blank}` : ""}${style && b.same_boater ? ` · ${b.same_boater} behind this kind of boater` : ""}</span></span></div>`).join("")}</div>
+    ${O.debriefs.filter(d => d.change_next).slice(0, 4).map(d => `<div class="note"><b>${esc(fmtDate(d.date))}, ${esc(d.name)}, what you'd change:</b> ${esc(d.change_next)}</div>`).join("")}`;
+}
+function windHtml(W) {
+  if (!W) return `<h2 class="sec" id="s-wind">Wind by area.</h2><div class="note">Pick where the wind is from above, or fill in from the forecast, to see which shores take the waves.</div>`;
+  const g = k => W.groups[k].length ? `<div class="card"><h3 style="font-size:19px">${esc({onto: "Wind blows onto", lee: "In the lee", along: "Wind runs along", open: "Middle of the lake"}[k])}</h3><p style="margin:6px 0 10px;font-size:14px;color:var(--sub)">${esc(W.reading[k])}</p><p style="margin:0;font-size:15px">${W.groups[k].map(p => esc(p.name) + (p.kind !== "area" ? ` <span class="cnt">${esc(p.kind)}</span>` : "")).join(" · ")}</p></div>` : "";
+  return `<h2 class="sec" id="s-wind">Wind by area.</h2><p class="lede">Wind from the ${esc(W.from)}${W.mph != null ? `, ${esc(W.mph)} mph (${esc(W.strength)})` : ""}. Worked out from each place's side of the lake.</p>
+    <div class="grid g2">${["onto", "lee", "along", "open"].map(g).join("")}</div><div class="miss">${esc(W.caveat)} The forecast model reads wind low.</div>`;
+}
+function waterHtml(E) {
+  const F = E.flows, S = E.sprays;
+  const flows = F ? `<div class="card"><h3 style="font-size:19px">Water let out of the lake <span class="cnt">week to ${esc(fmtDate(F.through))}</span></h3>
+      <p style="margin:8px 0 12px;font-size:15px">${esc(F.reading)}${F.inflow ? ` About ${F.inflow.cfs.toLocaleString()} cfs is coming in from Fisheating Creek and the north-shore canals${F.inflow.trend ? `, ${{up: "more than", down: "less than", steady: "about the same as"}[F.inflow.trend]} the week before` : ""}; the Kissimmee River is not gauged.` : ""}</p>
+      ${table(["Structure", "#Last 7 days, cfs", "#Week before", "Trend"], F.sites.map(x => [esc(x.label), esc(x.cfs.toLocaleString()), x.week_before_cfs == null ? U : esc(x.week_before_cfs.toLocaleString()), esc(x.trend || "")]))}
+      <div class="miss">${esc(F.note)} Measured.</div></div>` : `<div class="note">No flow readings yet. They are fetched with the daily refresh.</div>`;
+  const sp = `<div class="card"><h3 style="font-size:19px">Plant control near this date</h3>
+      ${S.length ? `<div class="list" style="margin-top:8px">${S.map(x => `<div class="row"><span class="d">${esc(fmtDate(x.start_date))}${x.end_date ? "<br>to " + esc(fmtDate(x.end_date)) : ""}</span><span><span class="t">${esc(x.area)}</span><br><span class="s">${[x.acres != null && x.acres + " acres", x.plants, x.method, x.days_before >= 0 ? x.days_before + " days before this date" : -x.days_before + " days after"].filter(Boolean).map(esc).join(" · ")}${x.source_url ? ` · <a href="${esc(x.source_url)}" target="_blank" rel="noopener">notice</a>` : ""}</span></span><span><button class="btn ghost" style="padding:4px 10px;font-size:12px" data-spdel="${esc(x.id)}">Remove</button></span></div>`).join("")}</div>` : `<p style="margin:8px 0 0;font-size:15px">No treatment notices entered for the three months before this date.</p>`}
+      <details style="margin-top:12px"><summary>Add a notice</summary><p style="font-size:14px;color:var(--sub)">FWC posts Lake Okeechobee treatment notices at <a href="${esc(E.fwc_notices)}" target="_blank" rel="noopener">myfwc.com</a>. Enter what a notice says; named areas you enter here are flagged under Where to start.</p>
+        <form id="spForm" class="controls"><label class="f"><span>Starts</span><input type="date" name="start_date" required></label><label class="f"><span>Ends (optional)</span><input type="date" name="end_date"></label><label class="f"><span>Where</span><input name="area" required placeholder="Fisheating Bay"></label><label class="f"><span>Acres</span><input name="acres" type="number" min="0"></label><label class="f"><span>Plants</span><input name="plants" placeholder="Torpedograss"></label><label class="f"><span>How</span><input name="method" placeholder="Helicopter, herbicide"></label><label class="f"><span>Notice link</span><input name="source_url" type="url"></label><div><button class="btn" type="submit">Save notice</button><div class="err" id="spErr" role="alert"></div></div></form></details></div>`;
+  const Z = E.satellite, sat = Z ? `<div class="card" style="margin-top:14px"><h3 style="font-size:19px">Clarity and algae from satellite <span class="cnt">newest image ${esc(fmtDate(Z.newest))}</span></h3>
+      ${table(["Open lake", "Image", "#Turbidity, FNU", "Clarity", "#Algae index", "Algae"], Z.regions.map(x => [esc(x.region), esc(fmtDate(x.date, {month: "short", day: "numeric"})), esc(x.fnu), x.clarity ? esc(x.clarity) : '<span class="cnt">too few past images</span>', esc(x.ndci), x.algae ? esc(x.algae) : '<span class="cnt">too few past images</span>']))}
+      <div class="miss">Higher turbidity is muddier water; a higher algae index is greener water. ${esc(Z.note)} Open water only: the marsh edges are mostly plants to a satellite. Estimated.</div></div>` : "";
+  return `<h2 class="sec" id="s-water">Water, grass and spraying.</h2><p class="lede">Current in and out, clarity and green cover from satellite, and plant control you have noted. None of it changes the ranking.</p><div class="grid g2">${flows}${sp}</div>${sat}${grassHtml(E.grass)}${matsHtml(E.mats)}`;
+}
+function cashHtml(C, t) {
+  if (!C.groups.length) return "";
+  const cell = p => p ? `${lb(p.median_lb)}<br><span class="cnt">${n_ev(p.events)}${p.median_fish ? `, ${p.median_fish} fish, ${p.avg_fish_lb} lb each` : ""}</span>` : U;
+  return `<h2 class="sec" id="s-cash">What it takes to place.</h2><p class="lede">Median weight at 3rd, 5th and 10th, by division. ${t.trail ? "Where this trail or this season has its own results, they are shown under it." : ""}</p>
+    ${table(["Division", "#3rd", "#5th", "#10th", "#Prize money listed to"], C.groups.map(g => [esc(`${g.division}, ${g.days}-day`), ...[3, 5, 10].map(n => { const p = g.places[n]; return p ? cell(p) + (p.this_trail ? `<br><span class="cnt">This trail: ${lb(p.this_trail.median_lb)}, ${n_ev(p.this_trail.events)}</span>` : "") + (p.this_season && p.this_season.events < p.events ? `<br><span class="cnt">${esc(t.season)}: ${lb(p.this_season.median_lb)}, ${n_ev(p.this_season.events)}</span>` : "") : U; }), g.prize_listed_to ? `place ${esc(g.prize_listed_to.median_place)}<br><span class="cnt">median, ${n_ev(g.prize_listed_to.events)}</span>` : U]))}
+    <div class="miss">${esc(C.note)}</div>`;
+}
+async function loadPlan() {
+  const q = new URLSearchParams({date: plan.date, front: plan.front, lake_trend: plan.lake_trend, wind_mph: $("#pWind").value, water_f: $("#pWater").value, lake_ft: $("#pLakeFt").value, trail: plan.trail, ramp: plan.ramp, who: plan.who || "", sky: plan.sky, boater: plan.boater, wind_dir: plan.wind_dir});
+  const out = $("#planOut");
+  const nCond = [plan.sky, plan.front, plan.lake_trend, plan.wind_dir, $("#pWind").value, $("#pWater").value, $("#pLakeFt").value].filter(v => v).length;
+  $("#pMoreN").textContent = nCond ? `${nCond} entered` : "optional";
+  let r;
+  try { r = await get("/api/recommend?" + q); } catch (e) { out.innerHTML = `<div class="note err">${esc(e.message)}</div>`; return; }
+  const t = r.target, E = planEdge = r.edge;
+  $("#planEyebrow").textContent = `${fmtDate(t.date, {weekday:"long", month:"long", day:"numeric", year:"numeric"})} · ${t.season} · ${t.moon.name}${plan.label ? " · for " + plan.label : ""}`;
+  const A = r.locations.map(areaCard), mine = Object.entries(r.personal_areas).map(([a, n]) => `<div class="card"><span class="chip b-personal"><span class="dot"></span>Your log</span><h3 style="font-size:21px;margin-top:10px">${esc(a)}</h3><ul style="margin:10px 0 0;padding-left:18px;font-size:14px;color:var(--sub)">${n.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`);
+  const chap = (id, body) => `<div class="chap" data-chap="${id}"${plan.chap === id ? "" : " hidden"}>${body}</div>`;
+  out.innerHTML = `
+    <div class="subnav"><div class="chapbar" role="tablist">${CHAPS.map(([id, label]) => `<button role="tab" data-chap-go="${id}" aria-selected="${plan.chap === id}">${label}</button>`).join("")}</div></div>
+    ${chap("throw", `
+    <h2 class="sec" id="s-glance" style="margin-top:8px">At a glance.</h2><p class="lede">The top reported bait, color and weight for each rod. Tap a rod for the detail.</p>
+    <div class="list quick">${r.lineup.map(quickRow).join("")}</div>
+    ${r.who === "coangler" ? `<div class="note"><b>Co-angler reports only.</b> Built from the ${esc(r.coangler_evidence.events)} tournaments where a co-angler's pattern was reported. That is a small sample, but it is the back seat's own evidence: in the back-test it named the co-anglers' pattern first 41% of the time, against 14% when ranking from everyone.</div>` : ""}
+    ${(() => { const L = r.leans || {up: [], down: []}, f = xs => xs.map(l => `${esc(l.technique)} <span class="cnt">${l.similar_pct}% vs ${l.usual_pct}% usual</span>`).join(" · ");
+      return L.up.length || L.down.length ? `<div class="note"><b>What is different about this date.</b> Share of the most similar tournaments that reported each, against all tournaments.${L.up.length ? `<br>More than usual: ${f(L.up)}` : ""}${L.down.length ? `<br>Less than usual: ${f(L.down)}` : ""}<br><span class="cnt">A lean, not a prediction: the back-test shows time of year and lake level shift the picture only slightly.</span></div>` : ""; })()}
+    ${r.alternate ? `<div class="note"><b>If ${esc(r.alternate.if)}:</b> ${esc(r.alternate.order.join(" → "))}${r.alternate.moves_up.length ? `. Moves up: ${esc(r.alternate.moves_up.join(", "))}.` : "."}</div>` : ""}
+    ${(() => { const ns = [], rest = []; r.unknowns.forEach(u => { const m = /^Target (.+?) not supplied/.exec(u); m ? ns.push(m[1]) : rest.push(u); });
+      return (ns.length ? `<div class="note">Not entered above, so not used in the ranking: ${esc(ns.join(", "))}.</div>` : "") + (rest.length ? `<div class="note">${rest.map(esc).join("<br>")}</div>` : ""); })()}
+    <h2 class="sec" id="s-seat">From the back seat${r.back_seat.style_label ? `, behind a boater ${esc({flipping: "flipping heavy cover", moving: "covering water", slow: "fishing slowly", offshore: "fishing offshore"}[r.back_seat.style])}` : ""}.</h2>
+    <p class="lede">${r.back_seat.style ? "Co-angler reports first, then adjusted for what your boater plans to do." : "Co-angler reports first. Pick what your boater plans to do above to adjust this."}</p>
+    ${seatRows(r.back_seat)}
+    ${ownHtml(E.own, r.back_seat.style)}
+    <h2 class="sec" id="s-tackle">Tackle check.</h2>
+    ${r.tackle ? `<p class="lede">Your box against the back-seat rods: ${r.tackle.back_seat.have} you have, ${r.tackle.back_seat.substitute} with a close substitute, ${r.tackle.back_seat.need} to get.</p>${tackleRows(r.tackle.back_seat)}
+      ${r.tackle.back_seat.need ? `<div class="note"><b>To get:</b> ${esc(r.tackle.back_seat.items.filter(i => i.status === "need").map(i => i.technique + " — " + i.note).join(" "))}</div>` : ""}`
+      : `<div class="note">Add what you own under the Tackle tab and each plan will show what you have, what is a close substitute, and what to get.</div>`}
+    <h2 class="sec" id="s-rods">Seven rods.</h2><p class="lede">The bold line is the most-reported choice; the number is how many tournaments reported it.</p>
+    <div class="legend"><span><i class="dot b-tournament"></i>Tournament evidence</span><span><i class="dot b-maker"></i>Manufacturer report only</span><span><i class="dot b-personal"></i>Your log</span><span><i class="dot b-baseline"></i>Baseline suggestion</span></div>
+    <div class="grid g2">${r.lineup.map(rodCard).join("")}</div>
+    ${colorHtml(E.colors)}
+    <details class="fold" id="s-backups"><summary>Backups: next in the ranking if the lineup is not getting bit <small>${r.backups.length}</small></summary><div class="body"><div class="grid g2">${r.backups.map(rodCard).join("") || '<div class="empty">No further techniques on record.</div>'}</div></div></details>
+`)}
+    ${chap("day", `
+    ${usualHtml(E, t)}
+    ${runupHtml(E, t)}
+    ${recentHtml(E.recent)}
+    ${timingHtml(E.timing, t.season)}
+    ${sunMoonHtml(E.sun_moon)}
+    ${spawnHtml(E.spawn, t)}
+`)}
+    ${chap("where", `
+    <h2 class="sec" id="s-where">Where to start.</h2><p class="lede">Areas named in tournament evidence, best match first. No coordinates were published, so none are shown.</p>
+    <div class="grid g3">${A.slice(0, 6).join("")}${mine.join("")}</div>
+    ${A.length > 6 ? `<details class="fold"><summary>More areas <small>${A.length - 6}</small></summary><div class="body"><div class="grid g3">${A.slice(6).join("")}</div></div></details>` : ""}
+    ${r.launch_ramps.length ? `<details class="fold"><summary>Launch ramps on record <small>${r.launch_ramps.length} as reported</small></summary><div class="body"><ul style="margin:0;padding-left:18px;font-size:15px">${r.launch_ramps.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></details>` : ""}
+    ${runsHtml(E.runs)}
+    ${depthHtml(E.depths, E.areas_level, t)}
+    ${windHtml(E.wind)}
+    ${waterHtml(E)}
+`)}
+    ${chap("like", `
+    <h2 class="sec" id="s-like">When conditions were most like this.</h2>
+    <p class="lede">Matched on: ${esc(r.matched_on.join(", ").toLowerCase())}.${r.matched_on.length < 4 ? " Enter more conditions above, or fill them in from the forecast, for a closer match." : ""}</p>
+    <div class="card"><p style="margin:0 0 12px;font-size:15px">In the ${esc(r.like_this.tournaments)} closest tournaments with a bait report, this is how many reported each technique.</p>
+      ${(() => { const T = r.like_this.techniques, n = r.like_this.tournaments; return T.map(x => `<div class="bar"><div class="lab">${esc(x.technique)}</div><div class="track"><div class="fill" style="width:${x.events.length / n * 100}%"></div></div><div class="n">${x.events.length}<span class="pct">of ${n}</span></div><details class="ids" style="border:0;padding:0;margin-top:-4px"><summary style="font-size:13px">Which tournaments</summary>${idList(x.events)}</details></div>`).join(""); })()}
+      <div class="miss">A count from ${esc(r.like_this.tournaments)} tournaments is a small sample. The least alike of them is a ${esc(r.like_this.lowest_match)}% match.</div></div>
+    <h2 class="sec" id="s-past">Closest past events.</h2><p class="lede">The tournaments whose conditions were most like yours, compared one condition at a time. Green is close, grey is not.</p>
+    <div class="list">${r.comparable_events.map(c => `<button class="row" data-ev="${esc(c.event_id)}"><span class="d">${esc(fmtDate(c.start_date) || "Date unknown")}<br><b style="font-size:17px;color:var(--text,inherit)">${esc(c.match.score)}%</b> alike</span><span><span class="t">${esc(c.tournament)}</span><br><span class="s">${c.match.parts.map(p => `<span class="mchip" style="--c:${p.closeness}" title="${esc(p.label)}: theirs ${esc(p.theirs)}, yours ${esc(p.yours)}${p.basis ? " (" + esc(p.basis) + ")" : ""}">${esc(p.label)} ${esc(p.theirs)}${p.basis === "estimated" ? " est." : ""}</span>`).join("")}</span>${c.bait_reports ? "" : `<br><span class="s">No bait report, so it does not affect the ranking.</span>`}</span><span class="w">${c.winning_weight_lb == null ? "—" : esc((+c.winning_weight_lb).toFixed(2))}<small>${esc(c.days > 1 ? c.days + "-day total" : "lb")}</small></span></button>`).join("")}</div>
+`)}
+    ${chap("weights", `
+    <h2 class="sec" id="s-weights">What it takes.</h2><p class="lede">${esc(t.season)} winning weights on record. One-day and multi-day events, and team and individual formats, are never pooled.</p>
+    <div class="grid g4">${r.weight_benchmarks.map(w => `<div class="card stat"><div class="n">${esc(w.median_lb)}<small> lb</small></div><div class="l">Median, ${esc(w.days)} ${esc(w.format_class)}<br>${esc(w.events)} event${w.events > 1 ? "s" : ""} · ${esc(w.min_lb)}–${esc(w.max_lb)}</div></div>`).join("")}</div>
+    ${(() => { const co = r.coangler_results.filter(s => s.rank === 1); return co.length ? `<details class="fold"><summary>Winning co-angler weights <small>${co.length}</small></summary><div class="body">${table(["Event", "Co-angler", "Days", "#Weight"], co.map(s => [`<button class="more" style="padding:0" data-ev="${esc(s.event_id)}">${esc(s.event_id)}</button>`, esc(s.angler_or_team), esc(s.days > 1 ? s.days : s.days === 1 ? "1" : "?"), lb(s.weight_lb)]))}</div></details>` : ""; })()}
+    ${cashHtml(E.cash, t)}
+    ${coHtml(E.coangler)}
+    ${bigBassHtml(E.big_bass, t)}`)}`;
+  inPage();
+}
+const SEC_LABEL = {"s-glance": "At a glance", "s-seat": "Back seat", "s-own": "Your own days", "s-tackle": "Tackle check", "s-rods": "Seven rods", "s-color": "Color", "s-backups": "Backups",
+  "s-usual": "Usual for the date", "s-runup": "Week before", "s-recent": "Lately", "s-time": "When they bit", "s-spawn": "Spawn",
+  "s-where": "Where to start", "s-depth": "Depth now", "s-wind": "Wind", "s-water": "Water and grass",
+  "s-like": "Most alike", "s-past": "Closest past events", "s-weights": "To win", "s-cash": "To place", "s-co": "Back seat weights", "s-bigbass": "Big bass"};
+const CHAPS = [["throw", "What to throw"], ["day", "The day"], ["where", "Where"], ["like", "Days like it"], ["weights", "Weights"]];
+plan.chap = plan.chap || "throw";
+function inPage() {
+  document.querySelectorAll("#planOut .chap").forEach(c => {
+    const hs = [...c.querySelectorAll("h2.sec[id]")];
+    if (hs.length > 2) c.insertAdjacentHTML("afterbegin", `<div class="inpage">${hs.map(h => `<button data-jump="${h.id}">${esc(SEC_LABEL[h.id] || h.textContent.replace(/\.$/, ""))}</button>`).join("")}</div>`);
+  });
+}
+function showChap(id, scroll) {
+  plan.chap = id;
+  document.querySelectorAll("#planOut .chap").forEach(c => c.hidden = c.dataset.chap !== id);
+  document.querySelectorAll("#planOut [data-chap-go]").forEach(b => b.setAttribute("aria-selected", b.dataset.chapGo === id));
+  if (scroll) { const o = $("#planOut"); if (o.getBoundingClientRect().top < 0) o.scrollIntoView({block: "start"}); }
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-chap-go]"); if (b) showChap(b.dataset.chapGo, true); });
+loaders.plan = loadPlan;
+$("#planOut").addEventListener("click", async e => { const b = e.target.closest("[data-ev]"), d = e.target.closest("[data-spdel]");
+  if (b) openEvent(b.dataset.ev);
+  else if (d) { await post("/api/sprays", {delete: +d.dataset.spdel}); loadPlan(); } });
+$("#planOut").addEventListener("submit", async e => {
+  if (e.target.id !== "spForm") return;
+  e.preventDefault();
+  try { await post("/api/sprays", Object.fromEntries(new FormData(e.target))); loadPlan(); } catch (x) { $("#spErr").textContent = x.message; }
+});
+["pDate", "pWind", "pWater", "pLakeFt"].forEach(id => $("#" + id).addEventListener("change", () => { if (id === "pDate") plan.trail = plan.ramp = plan.label = ""; plan.date = $("#pDate").value; loadPlan(); }));
+
+/* ---------- map ---------- */
+let mapData = null, mapSel = null;
+function evRow(e) {
+  return `<button class="row" data-ev="${esc(e.event_id)}" style="grid-template-columns:1fr auto;padding:13px 18px"><span><span class="t">${esc(e.tournament)}</span><br><span class="s">${esc(fmtDate(e.start_date) || "Date unknown")} · ${esc(e.roles.map(r => r === "launch" ? "launched here" : "fished here").join(", "))}${e.details.length ? " · " + esc(e.details.join("; ")) : ""}</span></span><span class="w" style="font-size:17px">${e.winning_weight_lb == null ? "—" : esc((+e.winning_weight_lb).toFixed(2))}<small>${e.winning_weight_lb == null ? "" : e.days > 1 ? e.days + "-day" : "lb"}</small></span></button>`;
+}
+function mapSide() {
+  const p = mapData.pins.find(x => x.name === mapSel);
+  if (!p) { $("#mapSide").innerHTML = '<div class="card"><h3 style="font-size:21px">Pick a pin.</h3><p style="color:var(--sub);margin:8px 0 0;font-size:15px">Bigger pins have more tournaments behind them.</p></div>'; return; }
+  $("#mapSide").innerHTML = `<div class="card"><span class="chip ${p.kind === "area" ? "b-tournament" : ""}"><span class="dot ${p.kind === "ramp" ? "ramp" : ""}"></span>${p.kind === "ramp" ? "Launch ramp" : "Fishing area"}</span>
+      <h3 style="font-size:26px;margin-top:10px;letter-spacing:-.02em">${esc(p.name)}</h3>
+      <p style="font-size:13px;color:var(--sub);margin:8px 0 0">Reported as: ${esc(p.as_reported.join("; "))}.${p.note ? " " + esc(p.note) : ""}<br>Position: ${esc(p.source)} ${link(p.url, "view")}</p></div>
+    <div class="list" style="margin-top:18px">${p.events.map(evRow).join("")}</div>`;
+}
+function drawMap() {
+  const d = mapData, W = 640, L = 96, R = 84, T = 30, B = 34;
+  const pts = d.lake.rings[0].concat(d.towns.map(t => [t.lon, t.lat]), d.pins.map(p => [p.lon, p.lat]));
+  const xs = pts.map(c => c[0]), ys = pts.map(c => c[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), k = Math.cos((y0 + y1) / 2 * Math.PI / 180);
+  const sc = (W - L - R) / ((x1 - x0) * k), H = (y1 - y0) * sc + T + B;
+  const X = lon => L + (lon - x0) * k * sc, Y = lat => T + (y1 - lat) * sc;
+  const path = d.lake.rings.map(r => "M" + r.map(c => X(c[0]).toFixed(1) + " " + Y(c[1]).toFixed(1)).join("L") + "Z").join("");
+  const lab = (p, r) => ({left: [-r - 6, 4, "end"], right: [r + 6, 4, "start"], above: [0, -r - 7, "middle"], below: [0, r + 15, "middle"]}[p.label || "right"]);
+  const towns = d.towns.map(t => { const [dx, dy, a] = lab(t, 2); return `<circle class="towndot" cx="${X(t.lon)}" cy="${Y(t.lat)}" r="2.5"/><text class="town" x="${X(t.lon) + dx}" y="${Y(t.lat) + dy}" text-anchor="${a}">${esc(t.name)}</text>`; }).join("");
+  const pins = d.pins.slice().reverse().map(p => { const r = 7.5 + Math.min(p.events.length, 6) * 1.1, [dx, dy, a] = lab(p, r);
+    return `<g class="pin ${esc(p.kind)}" tabindex="0" role="button" aria-pressed="${p.name === mapSel}" aria-label="${esc(p.name)}, ${p.events.length} event${p.events.length === 1 ? "" : "s"}" data-pin="${esc(p.name)}" transform="translate(${X(p.lon).toFixed(1)} ${Y(p.lat).toFixed(1)})"><circle r="${r}"/><text class="count" text-anchor="middle" y="3.8">${p.events.length}</text><text x="${dx}" y="${dy}" text-anchor="${a}">${esc(p.name)}</text></g>`; }).join("");
+  $("#mapSvg").innerHTML = `<svg viewBox="0 0 ${W} ${H.toFixed(0)}" role="group" aria-label="Map of Lake Okeechobee"><path class="lake" fill-rule="evenodd" d="${path}"/>${towns}${pins}</svg>`;
+}
+loaders.map = async () => {
+  mapData = await get("/api/map");
+  if (!mapData.pins.some(p => p.name === mapSel)) mapSel = null;
+  drawMap(); mapSide();
+  const kinds = {area: "Fishing area", ramp: "Launch ramp", personal: "Your log"};
+  $("#mapUnN").textContent = mapData.unplaced.length + " places";
+  $("#mapUnplaced").innerHTML = mapData.unplaced.length ? `<div class="grid g3">${mapData.unplaced.map(u => `<div class="card" style="box-shadow:none;background:var(--field)"><span class="chip ${u.kind === "personal" ? "b-personal" : u.kind === "area" ? "b-tournament" : ""}" style="background:var(--card)"><span class="dot ${u.kind === "ramp" ? "ramp" : ""}"></span>${kinds[u.kind]}</span>
+      <h3 style="font-size:19px;margin-top:10px">${esc(u.name)}</h3>
+      <ul style="margin:10px 0 0;padding-left:18px;font-size:14px;color:var(--sub)">${u.events.slice(0, 4).map(e => `<li>${esc(e.tournament)}${e.details.length ? " — " + esc(e.details.join("; ")) : ""}</li>`).join("")}${u.events.length > 4 ? `<li>and ${u.events.length - 4} more</li>` : ""}${u.logs.map(l => `<li>${esc(fmtDate(l.date))}: ${esc(l.bait)} — ${esc(l.outcome)}</li>`).join("")}</ul></div>`).join("")}</div>` : '<div class="empty">Everything named is on the map.</div>';
+};
+const pickPin = e => { const g = e.target.closest("[data-pin]"); if (!g) return; mapSel = g.dataset.pin; drawMap(); mapSide(); };
+$("#mapSvg").addEventListener("click", pickPin);
+$("#mapSvg").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickPin(e); } });
+$("#mapSide").addEventListener("click", e => { const b = e.target.closest("[data-ev]"); if (b) openEvent(b.dataset.ev); });
+
+/* ---------- tournaments ---------- */
+let events = [], evSeason = "", evShow = "";
+function statusChip(e) {
+  if (e.evidence_class === "personal_log") return '<span class="chip b-personal"><span class="dot"></span>Your log</span>';
+  const m = {confirmed_held: ["b-personal", "Held"], reported_held: ["b-tournament", "Reported"], results_pending: ["b-baseline", "Results pending"], scheduled: ["", "Scheduled"], postponed: ["b-baseline", "Postponed"], canceled: ["", "Canceled"]}[e.occurrence_status] || ["", "Unknown"];
+  const conflict = /conflict/i.test(e.verification_status || "") ? ' <span class="chip b-baseline"><span class="dot"></span>Disputed</span>' : "";
+  return `<span class="chip ${m[0]}"><span class="dot"></span>${m[1]}</span>${conflict}`;
+}
+function renderEvents() {
+  const q = $("#evQ").value.trim().toLowerCase();
+  const rows = events.filter(e => (!evSeason || e.season === evSeason)
+      && (evShow !== "baits" || e.has.baits > 0) && (evShow !== "proam" || /pro-am|co-?angler|non-?boater/i.test(e.format || ""))
+      && (!q || [e.tournament, e.winner, e.trail, e.format, e.launch_ramp, e.event_id, ...e.techniques].join(" ").toLowerCase().includes(q)))
+    .sort((a, b) => (b.start_date || "0").localeCompare(a.start_date || "0"));
+  const groups = new Map();
+  rows.forEach(e => { const y = e.start_date ? e.start_date.slice(0, 4) : "Undated"; (groups.get(y) || groups.set(y, []).get(y)).push(e); });
+  $("#evYears").innerHTML = `<span class="lbl">${rows.length} of ${events.length}</span>` + [...groups.keys()].map(y => `<button data-jump="y-${esc(y)}">${esc(y)}</button>`).join("");
+  $("#evList").innerHTML = rows.length ? [...groups].map(([y, es]) => `<h3 class="yr" data-anchor id="y-${esc(y)}">${esc(y)} <small>${n_ev(es.length)}</small></h3><div class="list">${es.map(e => `<button class="row" data-ev="${esc(e.event_id)}">
+      <span class="d">${esc(fmtDate(e.start_date, {month: "short", day: "numeric"}) || e.date_note || "Date unknown")}</span>
+      <span><span class="t">${esc(e.tournament)}</span> ${statusChip(e)}<br><span class="s">${e.winner ? esc(e.winner) : "Winner unknown"} · ${esc(e.format || "Format unknown")}${e.has.baits ? ` · ${e.has.baits} bait report${e.has.baits > 1 ? "s" : ""}` : ""}${condLine(e.cond) ? `<br>${esc(condLine(e.cond))}` : ""}</span></span>
+      <span class="w">${e.winning_weight_lb == null ? "—" : esc((+e.winning_weight_lb).toFixed(2))}<small>${e.winning_weight_lb == null ? "unknown" : e.days > 1 ? e.days + "-day total" : "lb"}</small></span></button>`).join("")}</div>`).join("") : '<div class="empty">No tournaments match.</div>';
+}
+loaders.events = async () => {
+  events = await get("/api/events");
+  const conf = events.filter(e => e.occurrence_status === "confirmed_held").length;
+  $("#evSub").textContent = `${events.length} events, newest first. ${conf} are confirmed as held by a published recap or results table.`;
+  renderEvents();
+};
+$("#evQ").addEventListener("input", renderEvents);
+$("#evList").addEventListener("click", e => { const b = e.target.closest("[data-ev]"); if (b) openEvent(b.dataset.ev); });
+
+async function openEvent(id) {
+  const e = await get("/api/event?id=" + encodeURIComponent(id));
+  if (!e) return;
+  const basis = b => `<span class="chip">${esc(b)}</span>`;
+  const oz = b => b.weight_original ? b.weight_original + (/[a-z]/i.test(b.weight_original) ? "" : " oz") : b.weight_oz != null ? (+b.weight_oz).toFixed(2).replace(/\.?0+$/, "") + " oz" : null;
+  const placeOf = bs => { const m = bs.map(b => /^(\d+)(?:st|nd|rd|th) place/i.exec(b.evidence || "")).find(Boolean); return m ? +m[1] : 999; };
+  const byAngler = new Map();
+  e.baits.forEach(b => { const k = b.angler || "Angler not named"; (byAngler.get(k) || byAngler.set(k, []).get(k)).push(b); });
+  const flag = b => b.evidence_class === "manufacturer_report" ? ' <span class="chip b-maker"><span class="dot"></span>Manufacturer report</span>' : /^search snippet/i.test(b.evidence_status || "") ? ' <span class="chip b-baseline"><span class="dot"></span>Unverified excerpt</span>' : "";
+  const baitHtml = byAngler.size ? [...byAngler].sort((a, b) => placeOf(a[1]) - placeOf(b[1])).map(([a, bs]) => { const place = (bs.map(b => /^(\d+(?:st|nd|rd|th) place[^.]*)\./i.exec(b.evidence || "")).find(Boolean) || [])[1];
+    return `<div class="ang"><h4>${esc(a)}${place ? `<small>${esc(place)}</small>` : ""}</h4>${bs.map(b => `<p class="bt"><b>${val(b.technique_reported || b.technique)}</b>${b.model ? " — " + esc(b.model) : ""}${[b.color, oz(b), b.trailer && "trailer: " + b.trailer + (b.trailer_color ? " (" + b.trailer_color + ")" : "")].filter(Boolean).map(x => " · " + esc(x)).join("")}${flag(b)}
+      <span class="how">${[b.retrieve, b.fishing_area && "Where: " + b.fishing_area, b.line && "Line: " + b.line, b.hooks && "Hook/weight: " + b.hooks, (b.evidence || "").replace(/^\d+(?:st|nd|rd|th) place[^.]*\.\s*/i, "")].filter(Boolean).map(esc).join(" · ")}</span></p>`).join("")}</div>`; }).join("") : '<div class="empty">Nothing on record.</div>';
+  const divs = new Map();
+  e.standings.forEach(s => { const k = s.division || "Division not stated"; (divs.get(k) || divs.set(k, []).get(k)).push(s); });
+  const stRows = ss => ss.map(s => [val(s.rank), val(s.angler_or_team), val(s.fish_count), lb(s.weight_lb), s.big_bass_lb == null ? "" : lb(s.big_bass_lb), esc(s.payout || "")]);
+  const stHead = ["#Place", "Angler / team", "#Fish", "#Weight", "#Big bass", "Payout"];
+  const standHtml = divs.size ? [...divs].map(([d, ss]) => `<div class="ang"><h4>${esc(d)}<small>${ss.length} listed</small></h4>${table(stHead, stRows(ss.slice(0, 10)))}${ss.length > 10 ? `<details style="border:0;padding-top:6px"><summary>Show all ${ss.length}</summary>${table(stHead, stRows(ss.slice(10)))}</details>` : ""}</div>`).join("") : '<div class="empty">Nothing on record.</div>';
+  $("#sheet").innerHTML = `<button class="close" aria-label="Close">✕</button>
+    <div class="eyebrow">${esc(fmtDate(e.start_date) || e.date_note || "Date unknown")}${e.end_date ? " – " + esc(fmtDate(e.end_date)) : ""} · ${esc(e.event_id)}</div>
+    <h2>${esc(e.tournament)}</h2>
+    <div style="margin:12px 0 18px">${statusChip(e)} <span class="chip">${val(e.verification_status)}</span></div>
+    <div class="subnav" style="position:static;margin:0 0 18px;padding:0;border:0;background:none"><button data-jump="ev-baits">Baits (${e.baits.length})</button><button data-jump="ev-stand">Standings (${e.standings.length})</button><button data-jump="ev-where">Where (${e.locations.length})</button><button data-jump="ev-cond">Conditions</button><button data-jump="ev-day">Day by day</button></div>
+    <div class="grid g4" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
+      <div class="card stat"><div class="n">${e.winning_weight_lb == null ? "—" : esc((+e.winning_weight_lb).toFixed(2))}<small> lb</small></div><div class="l">${e.winner ? esc(e.winner) : "Winner unknown"}${e.days > 1 ? "<br>" + esc(e.days) + "-day total" : ""}</div></div>
+      <div class="card stat"><div class="n">${e.field_size ?? "—"}</div><div class="l">Field size${e.field_size == null ? " unknown" : ""}</div></div>
+      <div class="card stat"><div class="n">${e.big_bass_lb == null ? "—" : esc((+e.big_bass_lb).toFixed(2))}<small> lb</small></div><div class="l">Big bass${e.big_bass_lb == null ? " unknown" : ""}</div></div>
+      <div class="card stat"><div class="n" style="font-size:24px;line-height:1.2">${e.launch_ramp ? esc(e.launch_ramp) : "—"}</div><div class="l">Launch ramp${e.launch_ramp ? "" : " unknown"}<br>${esc(e.format || "")}</div></div>
+    </div>
+    ${e.notes ? `<div class="note">${esc(e.notes)}</div>` : ""}
+    <h3 id="ev-baits" data-anchor>Baits and how they were fished</h3><div class="card">${baitHtml}</div>
+    <h3 id="ev-where" data-anchor>Where</h3><div class="card">${e.locations.length ? e.locations.map(l => `<div class="ang"><h4>${val(l.area)}</h4><p class="bt" style="margin:0">${[l.cover_or_depth_original, l.technique].filter(x => x && !/^not (stated|disclosed)/i.test(x)).map(esc).join(" · ") || '<span class="unknown">Cover not reported</span>'}<span class="how">${esc(l.limitation || "")}</span></p></div>`).join("") : '<div class="empty">Nothing on record.</div>'}</div>
+    <h3 id="ev-cond" data-anchor>Conditions reported</h3><div class="card">${e.conditions.length ? e.conditions.map(c => `<div class="ang"><p class="bt" style="margin:0"><b>${val(c.summary)}</b><span class="how">${esc([c.air_f != null && `air ${c.air_f}°F`, c.productive_water_f != null && `productive water ${c.productive_water_f}°F`, c.water_min_f != null && `lake ${c.water_min_f}–${c.water_max_f}°F`, c.lake_start_ft != null && `lake ${c.lake_start_ft} ft (datum ${c.lake_datum})`, c.lake_end_ft != null && `lake ${c.lake_end_ft} ft (datum ${c.lake_datum})`, c.clarity, c.context].filter(Boolean).join(" · "))} ${link(c.source_url)}</span></p></div>`).join("") : '<div class="empty">Nothing on record.</div>'}</div>
+    ${(() => { const c = e.cond, it = (l, v, b) => v == null ? "" : `<div class="card stat" style="box-shadow:none;background:var(--field)"><div class="n" style="font-size:24px">${esc(v)}</div><div class="l">${l}<br><span class="cnt">${esc(b)}</span></div></div>`;
+      if (!c) return ""; const tiles = [it("Lake level", c.lake_ft && c.lake_ft[0].toFixed(2) + " ft", c.lake_ft && c.lake_ft[1] + (c.lake_trend ? ", " + c.lake_trend[0] : "")), it("Water", c.water_f && Math.round(c.water_f[0]) + " F", c.water_f && c.water_f[1]), it("Sky", c.sky && c.sky[0], c.sky && c.cloud_pct && Math.round(c.cloud_pct[0]) + "% cloud, modelled"), it("Wind", c.wind_mph && (c.wind_dir ? c.wind_dir[0] + " " : "") + Math.round(c.wind_mph[0]) + " mph", "modelled"), it("Air", c.air_high_f && Math.round(c.air_low_f[0]) + " to " + Math.round(c.air_high_f[0]) + " F", c.air_trend ? "modelled, " + c.air_trend[0] : "modelled"), it("Moon", c.moon && c.moon[0], "calculated"), it("Front cycle", c.front_phase && {ahead: "Ahead of a front", front: "Front day", after1: "1 day after", after2: "2 days after", after3: "3 days after", after4: "4–6 days after", settled: "Week+ since a front"}[c.front_phase[0]], "inferred from modelled weather"), it("Week before", c.runup && c.runup[0], c.runup_anom_f ? (c.runup_anom_f[0] > 0 ? "+" : "") + c.runup_anom_f[0] + " °F vs normal, modelled" : ""), it("Lake surface", c.sat_water_f && Math.round(c.sat_water_f[0]) + " F", "Landsat, estimated")].join("");
+      return tiles ? `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px">${tiles}</div>` : `<p class="miss">No date on record, so conditions could not be looked up.</p>`; })()}
+    <details class="fold"><summary>Conditions looked up <small>${e.obs.length} readings</small></summary><div class="body"><p>Weather is modelled, lake level is measured at the gauge, moon is calculated.</p>${table(["Measure", "#Value", "Unit", "How"], e.obs.map(o => [esc(o.variable.replace(/_/g, " ")), esc(o.value ?? "") + (o.value_text ? " " + esc(o.value_text) : ""), esc(o.unit || ""), basis(o.basis)]))}</div></details>
+    <h3 id="ev-day" data-anchor>Day by day</h3><div class="card" id="evReplay"><div class="empty">Loading the hourly weather…</div></div>
+    <h3 id="ev-stand" data-anchor>Standings</h3><div class="card">${standHtml}</div>
+    <p style="font-size:14px;color:var(--sub);margin-top:22px">${link(e.source_url, "Open source page")}${e.source_scope ? " · " + esc(e.source_scope) : ""}${e.versions ? ` · ${esc(e.versions)} earlier version${e.versions > 1 ? "s" : ""} kept` : ""}</p>`;
+  get("/api/replay?id=" + encodeURIComponent(id)).then(R => { const el = $("#evReplay"); if (el) el.innerHTML = replayHtml(R); }).catch(() => { const el = $("#evReplay"); if (el) el.innerHTML = '<div class="empty">The hourly weather could not be loaded.</div>'; });
+  $("#sheet").scrollTop = 0;
+  $("#sheetBg").classList.add("open");
+  document.body.style.overflow = "hidden";
+  $("#sheet .close").focus();
+}
+function closeSheet() { $("#sheetBg").classList.remove("open"); document.body.style.overflow = ""; }
+$("#sheetBg").addEventListener("click", e => { if (e.target.id === "sheetBg" || e.target.closest(".close")) closeSheet(); });
+document.addEventListener("click", e => { const b = e.target.closest(".idlist [data-ev], .fold [data-ev]"); if (b && !b.closest("#planOut")) openEvent(b.dataset.ev); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+
+/* ---------- patterns ---------- */
+const pt = {by: "technique", season: "", where: [], find: ""};
+const ptNames = {technique: "Technique", bait: "Bait", color: "Color", area: "Area", cover: "Cover", front: "Front", moon: "Moon", wind: "Wind direction", wind_speed: "Wind speed", lake_level: "Lake level", lake_trend: "Lake trend", water_temp: "Water temp", sky: "Sky", season: "Season", format: "Format", division: "Division"};
+const ptHow = {
+  technique: "A pattern counts in every group it belongs to: a flipped stick worm counts once under Flipping and pitching and once under Stick worm. Wording that names no technique is left out.",
+  bait: "Different spellings of the same bait are counted together. Baits the source did not name are left out. A plain 'Senko' is kept apart from 'Yamamoto Senko' because the source did not give the brand.",
+  color: "Spellings are merged (Black/blue, black and blue and Blue/black are one color). Where a source lists two colors, each counts.",
+  area: "Named areas only. A report that names two areas counts for both. Vague wording such as 'shallow water' is left out.",
+  cover: "Kinds of cover named in the reported wording. One tournament can count under several.",
+  front: "What a source reported is used first. Where nothing was reported, the trend comes from modelled air temperature over the three days before and is labelled inferred.",
+  moon: "Calculated from the tournament date.",
+  wind: "Modelled daily wind for the lake on the tournament date, not a reading from the water.",
+  wind_speed: "Modelled daily wind for the lake on the tournament date, not a reading from the water.",
+  lake_level: "Measured lake stage on the tournament date.",
+  water_temp: "A source's own reading where one was reported, then the USGS outlet gauges, then an estimate from the week's air temperature (typically within 2 F of the gauges).",
+  sky: "Modelled cloud cover during fishing hours: under 30% is sunny, 30 to 70% partly cloudy, over 70% cloudy. Not an observation from the water.",
+  lake_trend: "Change in measured lake stage over the seven days before. Within 0.05 ft counts as steady.",
+  season: "Winter is December to February, spring March to May, summer June to August, fall September to November.",
+  format: "Formats are grouped by who fishes: team, boater and co-angler, or individual with no co-anglers."
+};
+let ptData = null;
+const ptHas = (by, label) => pt.where.some(w => w[0] === by && w[1] === label);
+function ptToggle(by, label) {
+  pt.where = ptHas(by, label) ? pt.where.filter(w => !(w[0] === by && w[1] === label)) : [...pt.where, [by, label]];
+  loadPatterns();
+}
+function ptGo(by) {
+  pt.by = by; pt.find = ""; $("#ptFind").value = "";
+  document.querySelectorAll("#ptBy button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === by));
+  loadPatterns();
+}
+async function loadPatterns() {
+  const q = {by: pt.by, season: pt.season};
+  if (pt.where.length) q.where = JSON.stringify(pt.where);
+  ptData = await get("/api/summary?" + new URLSearchParams(q));
+  renderPatterns();
+}
+function renderPatterns() {
+  const s = ptData, n = s.events_considered, filtered = pt.where.length || pt.season;
+  const chips = pt.where.length
+    ? `<span>Showing only</span>${pt.where.map((w, i) => `<button data-rm="${i}" title="Remove this filter">${esc(ptNames[w[0]] || w[0])}: ${esc(w[1])} ✕</button>`).join("")}<button class="clear" data-rm="all">Clear all</button>`
+    : `<span>Tap any bar to see only those tournaments. Then switch tabs to see what else they had in common.</span>`;
+  const snap = Object.entries(s.snapshot || {}).filter(([d, g]) => g.length && d !== pt.by && !pt.where.some(w => w[0] === d)).map(([d, g]) =>
+    `<button data-go="${d}"><small>Top ${esc(ptNames[d].toLowerCase())}</small><b>${esc(g[0].group)}</b><span>${esc(g[0].unique_events)} of ${esc(n)}</span></button>`).join("");
+  $("#ptHead").innerHTML = `<div class="ptchips">${chips}</div>
+    <p style="margin:0 0 12px;font-size:17px;font-weight:600">${esc(n)} tournament${n === 1 ? "" : "s"}${filtered ? " match" : ""}${n && n < 5 ? ' <span class="cnt">small sample</span>' : ""}</p>
+    ${snap ? `<div class="snap">${snap}</div>` : ""}`;
+  const out = $("#ptOut"), find = $("#ptFind");
+  const matching = s.matching && s.matching.length ? `<details class="fold" style="margin-top:18px;box-shadow:none;background:var(--field)"><summary>${filtered ? "Matching tournaments" : "All tournaments counted"} <small>${esc(s.matching.length)}</small></summary><div class="body"><div class="list">${s.matching.map(m =>
+      `<div class="row" data-ev="${esc(m.event_id)}" style="cursor:pointer"><span class="d">${m.start_date ? esc(fmtDate(m.start_date)) : "No date"}</span><span><span class="t">${esc(m.tournament)}</span><br><span class="s">${m.winner ? esc(m.winner) : "Winner unknown"}${m.bait_reports ? " · " + esc(m.bait_reports) + " bait report" + (m.bait_reports === 1 ? "" : "s") : ""}</span></span><span class="w" style="font-size:15px">${m.winning_weight_lb == null ? "" : lb(m.winning_weight_lb)}</span></div>`).join("")}</div></div></details>` : "";
+  if (s.by === "division") {
+    find.hidden = true;
+    out.innerHTML = table(["Division", "Days", "#Events", "#1st median", "#1st min", "#1st max", "Note"], s.rows.map(r => [esc(r.division), esc(r.days), esc(r.unique_events), lb(r.first_place_median_lb), lb(r.first_place_min_lb), lb(r.first_place_max_lb), esc(r.note)])) + matching;
+    return;
+  }
+  const G = s.groups, max = Math.max(1, ...G.map(g => g.unique_events));
+  find.hidden = G.length <= 12;
+  const term = find.hidden ? "" : pt.find.trim().toLowerCase();
+  const shown = term ? G.filter(g => String(g.group).toLowerCase().includes(term)) : G;
+  const bar = g => `<div class="bar${ptHas(s.by, g.group) ? " on" : ""}"><div class="pick-bar" role="button" tabindex="0" data-pick="${esc(g.group)}" title="${ptHas(s.by, g.group) ? "Remove this filter" : "Show only these tournaments"}"><div class="lab">${esc(g.group)}${g.unique_events < 5 ? ' <span class="cnt">small sample</span>' : ""}</div><div class="track"><div class="fill" style="width:${g.unique_events / max * 100}%"></div></div><div class="n">${esc(g.unique_events)}<span class="pct">${n ? Math.round(g.unique_events / n * 100) : 0}%</span></div></div>
+      <details class="ids" style="border:0;padding:0;margin-top:-4px"><summary style="font-size:13px">Which tournaments</summary>${idList(g.event_ids)}${g.weights.length ? `<p style="margin:8px 0 0">Winning weights: ${esc(g.weights.map(w => `${w.days} ${w.format_class} median ${w.median_lb} lb (${w.events})`).join("; "))}</p>` : ""}</details></div>`;
+  const cap = s.ordered || term ? 999 : 12;
+  out.innerHTML = (ptHow[s.by] ? `<p style="font-size:14px;color:var(--sub);margin:0 0 16px">${ptHow[s.by]}</p>` : "")
+    + (shown.length ? shown.slice(0, cap).map(bar).join("") + (shown.length > cap ? `<details style="margin-top:10px"><summary>Show ${shown.length - cap} more</summary>${shown.slice(cap).map(bar).join("")}</details>` : "")
+       : `<div class="empty">${term ? "Nothing in this list matches that." : "No evidence of this kind for these tournaments."}</div>`)
+    + `<p style="font-size:13px;color:var(--sub);margin:18px 0 0">Bars count tournaments, out of ${esc(n)}${filtered ? " matching" : ""}. Percentages are of those ${esc(n)}. ${s.events_without_this_evidence.length ? esc(s.events_without_this_evidence.length) + " have no evidence of this kind." : ""}</p>` + matching;
+}
+$("#patterns").addEventListener("click", e => {
+  const rm = e.target.closest("[data-rm]"), go = e.target.closest("[data-go]"), pick = e.target.closest("[data-pick]");
+  if (rm) { pt.where = rm.dataset.rm === "all" ? [] : pt.where.filter((_, i) => i !== +rm.dataset.rm); loadPatterns(); }
+  else if (go) ptGo(go.dataset.go);
+  else if (pick) ptToggle(ptData.by, pick.dataset.pick);
+});
+$("#patterns").addEventListener("keydown", e => {
+  const pick = e.target.closest("[data-pick]");
+  if (pick && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); ptToggle(ptData.by, pick.dataset.pick); }
+});
+$("#ptFind").addEventListener("input", e => { pt.find = e.target.value; renderPatterns(); });
+loaders.patterns = loadPatterns;
+
+/* ---------- upcoming ---------- */
+let upData = null;
+const until = d => d === 0 ? "Today" : d === 1 ? "Tomorrow" : d < 14 ? `In ${d} days` : d < 70 ? `In ${Math.round(d / 7)} weeks` : `In ${Math.round(d / 30)} months`;
+function upCard(t) {
+  const b = t.benchmark, st = x => x ? `<b>${lb(x.median_lb)}</b> median <span class="cnt">${lb(x.min_lb)} to ${lb(x.max_lb)}, ${n_ev(x.events)}${x.events < 5 ? ", small sample" : ""}</span>` : U;
+  const near = t.same_trail.filter(h => h.near_date);
+  const hist = hs => `<div class="list">${hs.map(h => `<div class="row" data-ev="${esc(h.event_id)}" style="cursor:pointer"><span class="d">${esc(fmtDate(h.start_date))}</span><span><span class="t">${h.winner ? esc(h.winner) : "Winner unknown"}</span><br><span class="s">${h.days ? h.days + "-day" : "Days unknown"}${h.coangler_winning_lb != null ? " · co-angler winner " + lb(h.coangler_winning_lb) : ""}${h.bait_reports ? " · " + h.bait_reports + " bait report" + (h.bait_reports === 1 ? "" : "s") : " · no bait report"}</span></span><span class="w" style="font-size:15px">${h.winning_weight_lb == null ? "" : lb(h.winning_weight_lb)}</span></div>`).join("")}</div>`;
+  return `<article class="card up"><div class="when">${esc(until(t.days_until))} · ${esc(fmtDate(t.date, {weekday: "short", month: "long", day: "numeric", year: "numeric"}))}</div>
+    <h3>${esc(t.name)}</h3>
+    <p class="meta">${[t.trail && t.trail !== t.name ? esc(t.trail) : "", t.ramp ? "Launch: " + esc(t.ramp) : "", t.days ? t.days + "-day" : "", esc(t.season), esc(t.moon)].filter(Boolean).join(" · ")}</p>
+    ${t.trail ? `<h4>What it took at this trail around this date</h4>
+      <dl class="spec" style="grid-template-columns:120px 1fr"><dt>To win</dt><dd>${st(b.winning)}</dd><dt>Co-angler win</dt><dd>${st(b.coangler)}</dd></dl>
+      <div class="miss">From ${esc(b.basis)}. One-day and multi-day weights are never mixed.</div>` : `<div class="miss">No trail picked, so this plan uses time of year${t.ramp ? " and launch area" : ""} only.</div>`}
+    <h4>What winners reported <span class="cnt">everyone, mostly boaters</span></h4>
+    <div class="list quick" style="box-shadow:none;background:var(--field)">${t.rods.map(r => `<div class="q" style="cursor:default"><span class="k">${esc(r.rank)}</span><span><span class="t">${esc(r.technique)}</span><span class="s">${[r.bait, r.color, r.weight].filter(Boolean).map(esc).join(" · ") || "No bait detail reported"}</span></span><span class="m">${r.events ? n_ev(r.events) : esc(r.tier)}${r.coangler_events ? `<br>${r.coangler_events} co-angler` : ""}</span></div>`).join("")}</div>
+    ${t.forecast ? `<div class="note" style="margin:0 0 4px"><b>Forecast, checked ${esc(fmtDate(t.forecast.taken_on))}:</b> ${esc([t.forecast.conditions.sky, t.forecast.conditions.air_low_f != null && t.forecast.conditions.air_low_f + " to " + t.forecast.conditions.air_high_f + " F air", t.forecast.conditions.wind_mph != null && "wind " + (t.forecast.conditions.wind_dir ? t.forecast.conditions.wind_dir + " " : "") + t.forecast.conditions.wind_mph + " mph", t.forecast.conditions.water_f != null && "water about " + t.forecast.conditions.water_f + " F (estimated)", t.forecast.conditions.lake_ft != null && "lake " + t.forecast.conditions.lake_ft + " ft" + (t.forecast.conditions.lake_trend ? ", " + t.forecast.conditions.lake_trend : "")].filter(Boolean).join(", "))}. This plan is matched on it.
+      ${t.forecast.since ? (t.forecast.changes.length ? `<br><b>Changed since ${esc(fmtDate(t.forecast.since))}:</b> ${esc(t.forecast.changes.join(". "))}.` : `<br>No change worth flagging since ${esc(fmtDate(t.forecast.since))}.`) : "<br>First look. Later checks will flag what changes."}</div>`
+      : t.days_until <= t.forecast_window_days ? `<div class="note" style="margin:0 0 4px">Inside the forecast window, but the forecast has not been reached yet. <button class="btn ghost" style="padding:4px 12px;font-size:13px" data-refresh="1">Try now</button></div>`
+      : `<div class="miss">The forecast and lake level are checked automatically once this is within ${esc(t.forecast_window_days)} days. Until then the plan uses time of year.</div>`}
+    <h4>From the back seat</h4>
+    <label class="f" style="max-width:340px;margin:0 0 10px"><span>What your boater plans to do</span><select data-boater="${esc(t.id)}">${BOAT.map(([v, l]) => `<option value="${v}"${(t.boater || "") === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+    ${seatRows(t.back_seat_plan)}
+    ${t.tackle ? `<h4>Tackle check <span class="cnt">${t.tackle.have} have · ${t.tackle.substitute} substitute · ${t.tackle.need} to get</span></h4>${tackleRows(t.tackle)}` : `<div class="miss">Add what you own under the Tackle tab to check this plan against your box.</div>`}
+    <h4>Where past winners fished</h4>
+    <p style="margin:0;font-size:15px">${t.areas.length ? t.areas.map(a => `${esc(a.area)} <span class="cnt">${n_ev(a.events)}</span>`).join(" · ") : U}</p>
+    <details class="fold" style="margin-top:18px;box-shadow:none;background:var(--field)"><summary>Most similar past tournaments <small>${t.closest.length}</small></summary><div class="body"><div class="list">${t.closest.map(c => `<div class="row" data-ev="${esc(c.event_id)}" style="cursor:pointer"><span class="d">${c.start_date ? esc(fmtDate(c.start_date)) : "No date"}</span><span><span class="t">${esc(c.tournament)}</span><br><span class="s">${esc(c.why.join("; "))}</span></span><span class="w" style="font-size:15px">${c.winning_weight_lb == null ? "" : lb(c.winning_weight_lb)}</span></div>`).join("")}</div></div></details>
+    ${t.same_trail.length ? `<details class="fold" style="margin-top:10px;box-shadow:none;background:var(--field)"><summary>This trail on Okeechobee <small>${near.length} near this date, ${t.same_trail.length} in all</small></summary><div class="body">${near.length ? `<p>Within a month of this date</p>${hist(near)}` : ""}${t.same_trail.length > near.length ? `<p style="margin-top:14px">Other times of year</p>${hist(t.same_trail.filter(h => !h.near_date))}` : ""}</div></details>` : ""}
+    ${t.days_until <= 7 ? `<div class="note">Close enough for a forecast. Open the full plan and enter the front, wind and lake level to sharpen the ranking.</div>` : ""}
+    <div class="acts"><button class="btn" data-plan="${esc(t.id)}">Open full game plan</button><a class="btn ghost" style="text-decoration:none" href="/offline?id=${esc(t.id)}" download>Save for my phone</a><a class="btn ghost" style="text-decoration:none" href="/offline?id=${esc(t.id)}&view=1" target="_blank" rel="noopener">Preview phone page</a><button class="btn ghost" data-del="${esc(t.id)}">Remove</button></div></article>`;
+}
+loaders.upcoming = async () => {
+  const u = upData = await get("/api/upcoming");
+  $("#upTrail").innerHTML = `<option value="">Not listed / not sure</option>` + u.trails.map(t => `<option value="${esc(t.trail)}">${esc(t.trail)} (${t.n} past)</option>`).join("");
+  $("#upRamp").innerHTML = `<option value="">Not sure</option>` + u.ramps.map(r => `<option>${esc(r)}</option>`).join("");
+  const sug = u.suggestions.length ? `<div class="note"><b>On a published schedule:</b> ${u.suggestions.map(s => `${esc(fmtDate(s.start_date))}, ${esc(s.tournament)}${/no co-?anglers/i.test(s.format || "") ? " (no co-anglers)" : ""} <button class="btn ghost" style="padding:4px 12px;font-size:13px" data-add='${esc(JSON.stringify({date: s.start_date, name: s.tournament, trail: s.trail}))}'>Add</button>`).join("<br>")}</div>` : "";
+  $("#upOut").innerHTML = (u.upcoming.length ? u.upcoming.map(upCard).join("") : `<div class="empty" style="margin-top:22px">No tournaments added yet. Add your next one above and its plan appears here.</div>`) + sug
+    + (u.passed.length ? `<details class="fold" style="margin-top:22px"><summary>Already fished <small>${u.passed.length}</small></summary><div class="body">${u.passed.map(p => `<p>${esc(fmtDate(p.date))} · ${esc(p.name)} ${p.debriefed ? '<span class="chip b-personal">Debriefed</span>' : `<button class="btn" style="padding:4px 12px;font-size:13px" data-debrief="${esc(p.id)}">Debrief it</button>`} <button class="btn ghost" style="padding:4px 12px;font-size:13px" data-del="${esc(p.id)}">Remove</button></p>`).join("")}<p>A debrief takes ten minutes and counts toward every later plan.</p></div></details>` : "");
+};
+const upPost = async body => { const r = await fetch("/api/upcoming", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}); const j = await r.json(); if (!r.ok) throw new Error(j.error || "Request failed"); return j; };
+$("#upForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("#upErr").textContent = "";
+  try { await upPost(Object.fromEntries(new FormData(e.target))); e.target.reset(); loaders.upcoming(); } catch (x) { $("#upErr").textContent = x.message; }
+});
+$("#upOut").addEventListener("click", async e => {
+  const del = e.target.closest("[data-del]"), add = e.target.closest("[data-add]"), pl = e.target.closest("[data-plan]"), ev = e.target.closest("[data-ev]");
+  const dbf = e.target.closest("[data-debrief]");
+  if (dbf) { window.dbPre = dbf.dataset.debrief; show("log"); scrollTo(0, 0); return; }
+  if (del) { await upPost({delete: +del.dataset.del}); loaders.upcoming(); }
+  else if (add) { await upPost(JSON.parse(add.dataset.add)); loaders.upcoming(); }
+  else if (e.target.closest("[data-refresh]")) { await upPost({refresh: true}); loaders.upcoming(); }
+  else if (pl) { const t = upData.upcoming.find(x => String(x.id) === pl.dataset.plan), c = (t.forecast && t.forecast.conditions) || {};
+    plan.date = t.date; plan.trail = t.trail || ""; plan.ramp = t.ramp || ""; plan.label = t.name; plan.boater = t.boater || "";
+    plan.sky = c.sky || ""; plan.front = c.front || ""; plan.lake_trend = c.lake_trend || ""; plan.wind_dir = c.wind_dir || "";
+    $("#pDate").value = t.date; $("#pWind").value = c.wind_mph ?? ""; $("#pWater").value = c.water_f ?? ""; $("#pLakeFt").value = c.lake_ft ?? "";
+    setSeg("#pSky", plan.sky); setSeg("#pFront", plan.front); setSeg("#pLake", plan.lake_trend); setSeg("#pBoat", plan.boater); setSeg("#pWindDir", plan.wind_dir);
+    show("plan"); scrollTo(0, 0); }
+  else if (ev) { e.stopPropagation(); openEvent(ev.dataset.ev); }
+});
+
+/* ---------- back-test ---------- */
+document.addEventListener("toggle", async e => {
+  if (e.target.id !== "so-bt" || !e.target.open || e.target.dataset.done) return;
+  e.target.dataset.done = 1;
+  const out = $("#btOut"); out.innerHTML = "<p>Running…</p>";
+  try {
+    const b = await get("/api/backtest"), pc = v => v == null ? "" : Math.round(v * 100) + "%";
+    out.innerHTML = `<p>Each past tournament is hidden in turn, ranked from the others, and compared with the techniques its own source reported.</p>
+      ${table(["Ranking", "#Tournaments", "#Top pick was reported", "#Reported techniques in the top 3", "#In the top 7"], [
+        ["Always the most common techniques", b.always_most_common.tournaments, pc(b.always_most_common.first), pc(b.always_most_common.top3), pc(b.always_most_common.top7)],
+        ["This app's ranking", b.current_ranking.tournaments, pc(b.current_ranking.first), pc(b.current_ranking.top3), pc(b.current_ranking.top7)],
+        ["This app's ranking, using only earlier tournaments", b.current_ranking_earlier_events_only.tournaments, pc(b.current_ranking_earlier_events_only.first), pc(b.current_ranking_earlier_events_only.top3), pc(b.current_ranking_earlier_events_only.top7)]].map(r => r.map(esc)))}
+      <p style="margin-top:14px">Predicting what co-anglers reported:</p>
+      ${table(["Ranking", "#Tournaments", "#Top pick was reported", "#In the top 3", "#In the top 5"], [
+        ["From everyone's reports", b.coangler_patterns_from_everyone.tournaments, pc(b.coangler_patterns_from_everyone.first), pc(b.coangler_patterns_from_everyone.top3), pc(b.coangler_patterns_from_everyone.top5)],
+        ["From co-angler reports only", b.coangler_patterns_from_coanglers_only.tournaments, pc(b.coangler_patterns_from_coanglers_only.first), pc(b.coangler_patterns_from_coanglers_only.top3), pc(b.coangler_patterns_from_coanglers_only.top5)]].map(r => r.map(esc)))}
+      <p style="margin-top:14px">How to read it: with this many tournaments, conditions add little beyond knowing what is most common on this lake. Time of year and lake level help slightly; wind, moon, front and trail did not measurably help. The co-angler ranking is the clearest gain. A difference of two or three points here is noise.</p>`;
+  } catch (x) { out.innerHTML = `<p class="err">${esc(x.message)}</p>`; delete e.target.dataset.done; }
+}, true);
+
+$("#upOut").addEventListener("change", async e => {
+  const b = e.target.closest("[data-boater]");
+  if (b) { await upPost({update: +b.dataset.boater, boater: b.value}); loaders.upcoming(); }
+});
+
+/* ---------- conditions study ---------- */
+const stChipOf = v => ({holds: "b-tournament", hint: "b-personal", season: "b-baseline", none: "b-baseline"}[v]);
+const stBars = (bins, val, max, txt) => `<div style="display:grid;gap:9px;margin-top:10px">${bins.map(b => `<div><div style="display:flex;justify-content:space-between;gap:10px;font-size:13px"><span style="color:var(--sub)">${esc(b.label)}</span><span>${txt(b)}</span></div><div style="background:var(--field);border-radius:6px;height:9px;overflow:hidden;margin-top:3px"><span style="display:block;height:100%;width:${Math.max(3, Math.round(100 * val(b) / max))}%;background:var(--accent);opacity:${b.events < 8 ? .4 : 1}"></span></div></div>`).join("")}</div>`;
+loaders.study = async () => {
+  const r = await get("/api/study"), t = r.techniques;
+  const holds = t.found.filter(f => f.verdict === "holds"), hints = t.found.filter(f => f.verdict === "hint"), seas = t.found.filter(f => f.verdict === "season");
+  const anyW = r.weights.some(g => g.numeric.some(n => n.verdict === "holds"));
+  const hintW = r.weights.flatMap(g => g.numeric.filter(n => n.verdict === "hint").map(n => `${n.label.toLowerCase()} in ${g.format} tournaments`));
+  const say = f => f.kind === "numeric"
+    ? `Reported at an average ${esc(f.condition.toLowerCase())} of <b>${esc(f.with_mean)} ${esc(f.unit)}</b> (${f.with_events} tournaments), against ${esc(f.without_mean)} ${esc(f.unit)} when it was not (${f.without_events}).`
+    : `How often it was reported changes with ${esc(f.condition.toLowerCase())}.`;
+  const card = f => `<div class="card" style="margin-bottom:12px"><div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><b style="font-size:17px">${esc(f.technique)}</b><span style="color:var(--sub)">and ${esc(f.condition.toLowerCase())}</span><span class="chip ${stChipOf(f.verdict)}" style="margin-left:auto"><span class="dot"></span>${esc(f.verdict_text)}</span></div>
+    <div style="font-size:14px;margin-top:6px">${say(f)}</div>
+    ${stBars(f.bins, b => b.share, Math.max(...f.bins.map(b => b.share), .01), b => `${b.reported} of ${b.events} · ${Math.round(b.share * 100)}%`)}
+    <div class="miss" style="margin-top:8px">Chance of a pattern this strong from shuffled data: ${esc(f.p)}; within the same season and depth of report: ${esc(f.p_within_season)}.</div></div>`;
+  $("#stOut").innerHTML = `
+    <div class="subnav"><span class="lbl">Jump to</span><button data-jump="st-holdup">What holds up</button><button data-jump="st-baits">Baits and techniques</button><button data-jump="st-weights">Winning weight</button><button data-jump="st-wind">Wind and where</button><button data-jump="st-time">Time of day</button><button data-jump="st-front">Fronts</button><button data-jump="st-season">Explained by season</button><button data-jump="st-limits">How to read this</button></div>
+    <div class="note"><b>Short answer.</b> ${anyW ? "One condition shows a link with winning weight; see below." : "No condition reliably predicts how big the winning bag is" + (hintW.length ? ` (one weak hint: ${esc(hintW.join(", "))})` : "") + "."} ${holds.length ? `${holds.length} bait ${holds.length === 1 ? "pattern holds" : "patterns hold"} up after allowing for time of year` : "No bait pattern holds up after allowing for time of year"}${hints.length ? `, and ${hints.length} more ${hints.length === 1 ? "is a hint" : "are hints"}` : ""}. Time of year explains the rest. From ${esc(r.tournaments)} tournaments, ${esc(t.events_with_bait_reports)} with a bait report.</div>
+    <h2 class="sec" id="st-holdup">What holds up.</h2><div id="stHold"><div class="empty">Collecting every test… this takes up to a minute the first time.</div></div>
+    <h2 class="sec" id="st-baits">Baits and techniques.</h2>
+    <p class="lede">Patterns that are still there when tournaments are compared only with others from the same season.</p>
+    ${holds.concat(hints).map(card).join("") || `<div class="empty">Nothing survives the season check yet.</div>`}
+    <div class="miss">${esc(t.comparisons)} comparisons were run. About ${esc(t.expected_by_chance)} would look real by luck alone, and about ${esc(Math.round(t.comparisons * 0.02 * 10) / 10)} would clear even the "holds up" bar by luck, so ${holds.length} holding up is ${holds.length > 2 * t.comparisons * 0.02 ? "more than luck would give, but not by much: any one of them could still be chance" : "about what luck alone would give: treat each as a reason to watch, not a rule"}.</div>
+    <h2 class="sec" id="st-weights">Winning weight.</h2>
+    <p class="lede">One-day tournaments only. Team and individual are kept apart.</p>
+    ${r.weights.map(g => `<div class="card" style="margin-bottom:14px"><b style="font-size:17px">${esc(g.format === "team" ? "Team" : "Individual")} tournaments</b> <span style="color:var(--sub)">${g.events} events · median ${g.median_lb.toFixed(2)} lb to win</span>
+      ${g.numeric.map(n => `<div style="margin-top:16px"><div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><b>${esc(n.label)}</b><span class="chip ${stChipOf(n.verdict)}" style="margin-left:auto"><span class="dot"></span>${esc(n.verdict_text)}</span></div>
+        ${stBars(n.bins, b => b.median_lb, Math.max(...g.numeric.flatMap(x => x.bins.map(b => b.median_lb))), b => `${b.median_lb.toFixed(2)} lb · ${n_ev(b.events)}`)}</div>`).join("")}
+      ${g.category.map(c => `<div style="margin-top:16px"><b>${esc(c.label)}</b>${stBars(c.groups, b => b.median_lb, Math.max(...g.numeric.flatMap(x => x.bins.map(b => b.median_lb))), b => `${b.median_lb.toFixed(2)} lb · ${n_ev(b.events)}${b.small ? ", small sample" : ""}`)}</div>`).join("")}
+      </div>`).join("") || `<div class="empty">Too few one-day tournaments with a winning weight to test.</div>`}
+    <div class="miss">Bars are the median winning weight in each range. Faded bars have fewer than 8 tournaments. Differences between bars here are within what chance produces unless marked otherwise.</div>
+    ${(() => { const w = r.wind_sides; if (!w) return ""; const pc = v => Math.round(v * 100) + "%";
+      return `<h2 class="sec" id="st-wind">Wind and where winners fished.</h2><p class="lede">Did the areas named in a tournament sit on the shore the wind was blowing onto, or in its lee?</p>
+      <div class="card"><div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><b style="font-size:17px">Named areas against the day's wind</b><span class="chip ${stChipOf(w.verdict)}" style="margin-left:auto"><span class="dot"></span>${esc(w.verdict_text)}</span></div>
+        <p style="font-size:14px;margin:8px 0 0">${w.mentions} area mentions from ${w.tournaments} tournaments. ${w.verdict === "none" ? "No different from chance." : `Winners' areas leaned toward the ${w.direction === "lee" ? "lee (calmer) side" : "shore the wind blew onto"} more than chance would give.`}</p>
+        ${stBars([{label: "Wind blowing onto the area", v: w.shares.onto, c: w.chance_shares.onto, events: 99}, {label: "Wind along the shore", v: w.shares.along, c: w.chance_shares.along, events: 99}, {label: "Area in the lee", v: w.shares.lee, c: w.chance_shares.lee, events: 99}], b => b.v, 0.6, b => `${pc(b.v)} <span class="cnt">chance ${pc(b.c)}</span>`)}
+        <div class="miss" style="margin-top:8px">Chance of a lean this strong from shuffled wind days in the same season: ${esc(w.p)}. Areas used: ${esc(w.areas.join(", "))}. ${esc(w.basis)}</div></div>`; })()}
+    <h2 class="sec" id="st-time">Time of day.</h2><p class="lede">When the reports say the good bite came, read from their own words. Counts are tournaments.</p><div id="stTime"><div class="empty">Reading the reports…</div></div>
+    <div id="stClock"></div>
+    <div id="stFront"></div>
+    <h2 class="sec" id="st-season">Explained by season.</h2>
+    <p class="lede">These look like condition effects across the whole year, but fade when only same-season tournaments are compared.</p>
+    <div class="list">${seas.map(f => `<div class="row" style="grid-template-columns:1fr auto;cursor:default"><span><span class="t">${esc(f.technique)}</span> <span class="s">and ${esc(f.condition.toLowerCase())}</span><br><span class="s">${f.kind === "numeric" ? `${esc(f.with_mean)} ${esc(f.unit)} when reported, ${esc(f.without_mean)} ${esc(f.unit)} when not` : "varies by " + esc(f.condition.toLowerCase())}</span></span><span class="s">${esc(f.p)} → ${esc(f.p_within_season)}</span></div>`).join("") || `<div class="row"><span class="s">None.</span></div>`}</div>
+    <div class="miss">The two numbers are the chance of the pattern from shuffled data across all tournaments, then within the same season. Why season matters so much here: ${t.report_depth.map(d => `${esc(d.season)} write-ups name ${esc(d.median_anglers_named)} angler${d.median_anglers_named == 1 ? "" : "s"} on average (${d.events} events)`).join("; ")}.</div>
+    <h2 class="sec" id="st-limits">How to read this.</h2>
+    <div class="card"><ul style="margin:0;padding-left:20px;display:grid;gap:8px;font-size:14px">${r.limits.map(l => `<li>${esc(l)}</li>`).join("")}</ul></div>`;
+  get("/api/fronts").then(F => { $("#stFront").innerHTML = frontStudy(F); }).catch(() => {});
+  get("/api/holdup").then(H => { const el = $("#stHold"); if (el) el.innerHTML = holdHtml(H); }).catch(() => { const el = $("#stHold"); if (el) el.innerHTML = '<div class="note">The corrected list could not be worked out.</div>'; });
+  get("/api/biteclock").then(C => { $("#stClock").innerHTML = clockStudy(C); }).catch(() => {});
+  const T = await get("/api/timing"), row = (lab, x) => [esc(lab), esc(x.tournaments), esc(x.split.early_only), esc(x.split.later_only), esc(x.split.both), esc(timeLean(x.split))];
+  $("#stTime").innerHTML = table(["Group", "#Tournaments", "#Early only", "#Later only", "#Both", "Lean"], [
+      row("All reports", T.all), ...Object.entries(T.seasons).map(([k, x]) => row(k, x)), ...Object.entries(T.sky).map(([k, x]) => row(k + " (sky)", x)),
+      ...Object.entries(T.wind).map(([k, x]) => row("Wind " + k.toLowerCase(), x)), row("Co-angler reports", T.co_angler)])
+    + `<div class="card" style="margin-top:14px"><b>Big fish</b> <span class="cnt">${T.big_fish.tournaments} tournaments</span>${stBars(T.big_fish.windows.map(w => ({label: w.label, v: w.tournaments, events: T.big_fish.tournaments})), b => b.v, Math.max(T.big_fish.tournaments, 1), b => `${b.v} of ${T.big_fish.tournaments}`)}</div>
+      <div class="miss">Early means before 11. No test against chance here: the groups are too small, so read this as what was written, not a pattern. ${esc(T.basis)}</div>`;
+};
+
+/* ---------- tackle ---------- */
+const tkPost = async body => { const r = await fetch("/api/tackle", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}); const j = await r.json(); if (!r.ok) throw new Error(j.error || "Request failed"); return j; };
+loaders.tackle = async () => {
+  const t = await get("/api/tackle");
+  if (!$("#tkTech").options.length) $("#tkTech").innerHTML = `<option value="">Work it out from the name</option>` + t.techniques.map(n => `<option>${esc(n)}</option>`).join("");
+  const groups = {};
+  t.items.forEach(i => (groups[i.technique || "Technique not recognised"] ||= []).push(i));
+  $("#tkOut").innerHTML = t.items.length ? Object.entries(groups).map(([g, xs]) => `<div class="yr">${esc(g)} <small>${xs.length}</small></div><div class="list">${xs.map(i => `<div class="row" style="grid-template-columns:1fr auto"><span><span class="t">${esc(i.bait)}</span><br><span class="s">${[i.color, i.weight_oz != null && i.weight_oz + " oz"].filter(Boolean).map(esc).join(" · ") || "No color or weight entered"}</span></span><button class="btn ghost" style="padding:4px 12px;font-size:13px" data-tkdel="${esc(i.id)}">Remove</button></div>`).join("")}</div>`).join("")
+    : `<div class="empty" style="margin-top:22px">Nothing in your box yet. Add the baits you own above; the technique is worked out from the name where it can be.</div>`;
+};
+$("#tkForm").addEventListener("submit", async e => {
+  e.preventDefault(); $("#tkErr").textContent = "";
+  try { const r = await tkPost(Object.fromEntries(new FormData(e.target))); const keep = e.target.technique.value; e.target.reset(); e.target.technique.value = keep;
+    if (!r.technique) $("#tkErr").textContent = "Saved, but the technique was not recognised from the name. Remove it and pick the technique to have it counted."; loaders.tackle(); }
+  catch (x) { $("#tkErr").textContent = x.message; }
+});
+$("#tkOut").addEventListener("click", async e => { const d = e.target.closest("[data-tkdel]"); if (d) { await tkPost({delete: +d.dataset.tkdel}); loaders.tackle(); } });
+
+/* ---------- log ---------- */
+let dbData = null;
+const dbBaitRow = (b = {}) => `<div class="dbb">
+  <input data-k="bait" placeholder="Bait" value="${esc(b.bait || "")}" aria-label="Bait"><input data-k="color" placeholder="Color" value="${esc(b.color || "")}" aria-label="Color">
+  <select data-k="technique" aria-label="Technique"><option value="">Technique (from name)</option>${dbData.techniques.map(t => `<option${b.technique === t ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>
+  <input data-k="bites" type="number" min="0" placeholder="Bites" value="${b.bites ?? ""}" aria-label="Bites"><input data-k="keepers" type="number" min="0" placeholder="Keepers" value="${b.keepers ?? ""}" aria-label="Keepers">
+  <button class="btn ghost" type="button" data-dbrm="1" style="padding:6px 10px;font-size:13px" aria-label="Remove bait">✕</button></div>`;
+function dbReset(pre) {
+  const f = $("#dbForm"); f.reset(); f.id.value = ""; f.tournament_id.value = "";
+  $("#dbBaits").innerHTML = dbBaitRow() + dbBaitRow() + dbBaitRow();
+  $("#dbCancel").hidden = true; $("#dbSave").textContent = "Save debrief"; $("#dbPick").value = "";
+  if (pre) { const t = dbData.to_debrief.find(x => String(x.id) === String(pre)); if (t) { $("#dbPick").value = t.id; dbFromPick(); } }
+}
+function dbFromPick() {
+  const f = $("#dbForm"), t = dbData.to_debrief.find(x => String(x.id) === $("#dbPick").value);
+  f.tournament_id.value = t ? t.id : ""; if (t) { f.date.value = t.date; f.name.value = t.name; f.boater_style.value = t.boater || ""; }
+}
+async function loadDebriefs(pre) {
+  dbData = await get("/api/debriefs");
+  $("#dbPick").innerHTML = `<option value="">${dbData.to_debrief.length ? "Pick one you added under Upcoming, or type it in below" : "Type it in below"}</option>` + dbData.to_debrief.map(t => `<option value="${esc(t.id)}">${esc(fmtDate(t.date))} · ${esc(t.name)}</option>`).join("");
+  $("#dbStyle").innerHTML = `<option value="">Not sure</option>` + dbData.styles.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("");
+  dbReset(pre);
+  const L = dbData.debriefs, sty = Object.fromEntries(dbData.styles);
+  $("#dbList").innerHTML = L.length ? L.map(d => `<div class="card" style="margin-top:12px"><div class="when" style="font-size:13px;color:var(--sub)">${esc(fmtDate(d.date, {weekday: "short", month: "long", day: "numeric", year: "numeric"}))}</div>
+      <h3 style="font-size:20px;margin:4px 0 6px">${esc(d.name)}</h3>
+      <p class="meta" style="margin:0 0 8px">${[d.place && `Placed ${d.place}${d.field_size ? " of " + d.field_size : ""}`, d.weight_lb != null && (+d.weight_lb).toFixed(2) + " lb", d.fish != null && d.fish + " fish", d.bites != null && d.bites + " bites", d.boater_style && "Boater: " + sty[d.boater_style]].filter(Boolean).map(esc).join(" · ")}</p>
+      ${d.baits.length ? `<ul style="margin:0;padding-left:18px;font-size:15px">${d.baits.map(b => `<li>${esc(b.bait)}${b.color ? ", " + esc(b.color) : ""} <span class="cnt">${esc(b.technique || "technique not recognised")} · ${b.bites ?? "?"} bites · ${b.keepers ?? "?"} keepers</span></li>`).join("")}</ul>` : ""}
+      ${[d.boater_did && "Boater: " + d.boater_did, d.best_time && "Bit: " + d.best_time, d.areas && "Where: " + d.areas, d.conditions && "Conditions: " + d.conditions, d.change_next && "Change next time: " + d.change_next, d.notes].filter(Boolean).map(x => `<p style="margin:6px 0 0;font-size:14px;color:var(--sub)">${esc(x)}</p>`).join("")}
+      <div class="acts"><button class="btn ghost" data-dbedit="${esc(d.id)}">Edit</button><button class="btn ghost" data-dbdel="${esc(d.id)}">Remove</button></div></div>`).join("") : "";
+}
+$("#dbPick").addEventListener("change", dbFromPick);
+$("#dbAdd").addEventListener("click", () => $("#dbBaits").insertAdjacentHTML("beforeend", dbBaitRow()));
+$("#dbCancel").addEventListener("click", () => dbReset());
+$("#dbBaits").addEventListener("click", e => { if (e.target.closest("[data-dbrm]")) e.target.closest(".dbb").remove(); });
+$("#dlForm").addEventListener("submit", async e => {
+  e.preventDefault(); $("#dlErr").textContent = "";
+  try { const r = await post("/api/daylog", {text: e.target.text.value}); e.target.reset(); $("#dlErr").textContent = `Debrief made: ${r.bites} bites, ${r.kept} kept.`; await loadDebriefs(); loadLog(); }
+  catch (x) { $("#dlErr").textContent = x.message; }
+});
+$("#dbForm").addEventListener("submit", async e => {
+  e.preventDefault(); $("#dbErr").textContent = "";
+  const body = Object.fromEntries(new FormData(e.target));
+  body.baits = [...document.querySelectorAll("#dbBaits .dbb")].map(r => Object.fromEntries([...r.querySelectorAll("[data-k]")].map(i => [i.dataset.k, i.value]))).filter(b => b.bait.trim());
+  try { await post("/api/debriefs", body); await loadDebriefs(); loadLog(); $("#dbTop").scrollIntoView(); } catch (x) { $("#dbErr").textContent = x.message; }
+});
+$("#dbList").addEventListener("click", async e => {
+  const ed = e.target.closest("[data-dbedit]"), del = e.target.closest("[data-dbdel]");
+  if (del) { if (!confirm("Remove this debrief and the log entries made from it?")) return; await post("/api/debriefs", {delete: +del.dataset.dbdel}); loadDebriefs(); loadLog(); }
+  if (ed) { const d = dbData.debriefs.find(x => String(x.id) === ed.dataset.dbedit), f = $("#dbForm");
+    for (const k of ["id", "tournament_id", "date", "name", "boater_style", "boater_did", "place", "field_size", "fish", "weight_lb", "bites", "best_time", "areas", "conditions", "change_next", "notes"]) f[k].value = d[k] ?? "";
+    $("#dbBaits").innerHTML = (d.baits.length ? d.baits : [{}]).map(dbBaitRow).join("");
+    $("#dbCancel").hidden = false; $("#dbSave").textContent = "Save changes"; $("#dbTop").scrollIntoView(); }
+});
+async function loadLog() {
+  const rows = await get("/api/logs");
+  $("#logList").innerHTML = rows.length ? `<div class="list">${rows.map(l => `<div class="row"><span class="d">${esc(fmtDate(l.date) || l.date)}</span>
+      <span><span class="t">${esc(l.bait)}</span>${l.color ? ` <span class="chip">${esc(l.color)}</span>` : ""}${l.is_okeechobee ? "" : ' <span class="chip">Another lake</span>'}<br><span class="s">${esc(l.lake_area)} · ${esc(l.outcome)}${l.conditions ? " · " + esc(l.conditions) : ""}${l.presentation ? " · " + esc(l.presentation) : ""}</span></span>
+      <span class="w" style="font-size:15px">${l.weight_oz == null ? "" : esc(l.weight_oz) + " oz"}</span></div>`).join("")}</div>` : '<div class="empty">No entries yet.</div>';
+}
+loaders.log = async () => { await loadDebriefs(window.dbPre); window.dbPre = null; await loadLog(); };
+$("#logForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const body = Object.fromEntries(new FormData(e.target));
+  $("#logErr").textContent = "";
+  const r = await fetch("/api/logs", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const j = await r.json();
+  if (!r.ok) { $("#logErr").textContent = j.error; return; }
+  if (!j.saved) { $("#logErr").textContent = "That exact entry already exists."; return; }
+  e.target.reset(); loadLog();
+});
+
+/* ---------- sources ---------- */
+loaders.sources = async () => {
+  const g = await get("/api/gaps"), c = g.coverage, n = c.events;
+  const tiles = [["with_winner", "have a winner"], ["with_weight", "have a winning weight"], ["with_bait_pattern", "have a bait pattern"], ["with_color", "have a bait color"], ["with_location", "have a fishing area"], ["with_launch_ramp", "have a launch ramp"], ["with_field_size", "have a field size"], ["with_wind", "have wind data"]];
+  const oc = {unchanged: "Unchanged", changed: "Changed", first_check: "First check", not_permitted: "Site disallows automated reading", unavailable: "Unavailable"};
+  const fold = (id, title, n, lede, body, open) => `<details class="fold" id="${id}" data-anchor${open ? " open" : ""}><summary>${title} <small>${n}</small></summary><div class="body"><p>${lede}</p>${body}</div></details>`;
+  $("#srcOut").innerHTML = `
+    <div class="subnav"><span class="lbl">Jump to</span><button data-jump="so-dis">Disagreements</button><button data-jump="so-ver">To verify</button><button data-jump="so-sch">Scheduled</button><button data-jump="so-src">Source pages</button><button data-jump="so-dat">Lake level datum</button><button data-jump="so-bt">Ranking check</button></div>
+    <div class="grid g4">${tiles.map(([k, l]) => `<div class="card stat"><div class="n">${esc(c[k])}<small> / ${esc(n)}</small></div><div class="l">${l}</div></div>`).join("")}</div>
+    <p class="lede" style="margin:22px 0 0">Tap a section to open it.</p>
+    ${fold("so-dis", "Disagreements", g.conflicts.length, "Nothing is overwritten. Each stays open until you settle it.", table(["Event", "Field", "Kept", "Incoming", "Detail"], g.conflicts.map(x => [val(x.event_id), val(x.field), val(x.existing_value), val(x.incoming_value), esc(x.detail || "")])), true)}
+    ${fold("so-ver", "To verify", g.backlog.length, "The source backlog.", g.backlog.map(b => `<div class="ang"><h4>${esc(b.item)}</h4><p class="bt" style="margin:0"><span class="how">${esc(b.detail || "")}</span></p></div>`).join(""), true)}
+    ${fold("so-sch", "Scheduled, not verified", g.scheduled.length, "Dates from schedules with no confirmed result.", table(["Date", "Trail", "Event", "Status"], g.scheduled.map(s => [s.scheduled_date ? esc(fmtDate(s.scheduled_date)) : U, esc(s.trail), val(s.division_event), esc(s.status || "")])))}
+    ${fold("so-src", "Source pages", g.sources.length, "Each page is read once a week if the site allows it. A changed page is a prompt to read it, not a result.", table(["Source", "Last check", "Outcome"], g.sources.map(s => [`${esc(s.name || "")} ${link(s.url)}`, s.checked_at ? esc(fmtDate(s.checked_at.slice(0, 10))) : U, s.outcome ? esc(oc[s.outcome] || s.outcome) + (s.note && s.outcome === "unavailable" ? ` <span class="unknown">(${esc(s.note.split(";")[0])})</span>` : "") : U])))}
+    ${fold("so-dat", "Lake level datum", g.datum.length, "Reported levels beside the USGS gauge on the same date. Close agreement suggests the same datum; it does not prove it.", table(["Date", "#Reported ft", "Reported datum", "#USGS ft", "#Difference"], g.datum.map(d => [esc(d.date), val(d.reported_ft), esc(d.reported_datum), val(d.usgs_ft), val(d.difference_ft)])))}
+    <details class="fold" id="so-bt" data-anchor><summary>Ranking check <small>back-test</small></summary><div class="body" id="btOut"><p>Open to run it. Takes a few seconds.</p></div></details>`;
+};
+
+/* ---------- start ---------- */
+(async () => {
+  const o = await get("/api/overview");
+  plan.date = o.next_saturday; $("#pDate").value = plan.date;
+  if (o.latest_lake) $("#pLakeHint").textContent = `Gauge read ${(+o.latest_lake.elevation_ft).toFixed(2)} ft on ${fmtDate(o.latest_lake.date, {month: "short", day: "numeric"})}`;
+  seg("#pBoat", BOAT, "", v => { plan.boater = v; loadPlan(); });
+  seg("#pSky", [["", "Not sure"], ["Sunny", "Sunny"], ["Partly cloudy", "Partly cloudy"], ["Cloudy", "Cloudy"]], "", v => { plan.sky = v; loadPlan(); });
+  $("#pForecast").addEventListener("click", async () => {
+    const note = $("#pFcNote"); note.textContent = "Looking up the forecast…";
+    let f; try { f = await get("/api/forecast?date=" + encodeURIComponent(plan.date)); } catch (x) { note.textContent = x.message; return; }
+    if (!f.available) { note.textContent = f.reason; return; }
+    if (f.wind_mph != null) $("#pWind").value = f.wind_mph;
+    if (f.water_f != null) $("#pWater").value = f.water_f;
+    if (f.lake_ft != null) $("#pLakeFt").value = f.lake_ft;
+    plan.sky = f.sky || ""; plan.front = f.front || ""; plan.lake_trend = f.lake_trend || ""; plan.wind_dir = f.wind_dir || "";
+    setSeg("#pSky", plan.sky); setSeg("#pFront", plan.front); setSeg("#pLake", plan.lake_trend); setSeg("#pWindDir", plan.wind_dir);
+    note.innerHTML = `<b>Forecast for ${esc(fmtDate(f.date))}:</b> ${esc([f.sky && f.sky.toLowerCase() + " (" + f.cloud_pct + "% cloud)", f.air_low_f + " to " + f.air_high_f + " F air", f.wind_mph != null && "wind " + (f.wind_dir ? f.wind_dir + " " : "") + f.wind_mph + " mph"].filter(Boolean).join(", "))}. ${esc(f.notes.join(" "))} You can change any of these.`;
+    loadPlan();
+  });
+  seg("#pWho", [["", "Everyone"], ["coangler", "Co-anglers only"]], "", v => { plan.who = v; loadPlan(); });
+  seg("#pFront", [["", "Not sure"], ["cold_front", "Cold front"], ["post_front", "Post-front"], ["warming", "Warming"], ["stable", "Stable"]], "", v => { plan.front = v; loadPlan(); });
+  seg("#pLake", [["", "Not sure"], ["rising", "Rising"], ["steady", "Steady"], ["falling", "Falling"]], "", v => { plan.lake_trend = v; loadPlan(); });
+  seg("#pWindDir", DIRS, "", v => { plan.wind_dir = v; loadPlan(); });
+  const seasons = [["", "All year"], ["Winter", "Winter"], ["Spring", "Spring"], ["Summer", "Summer"], ["Fall", "Fall"]];
+  seg("#evSeason", seasons, "", v => { evSeason = v; renderEvents(); });
+  seg("#evShow", [["", "All"], ["baits", "With bait reports"], ["proam", "Has co-anglers"]], "", v => { evShow = v; renderEvents(); });
+  seg("#ptSeason", seasons, "", v => { pt.season = v; loadPatterns(); });
+  seg("#ptBy", [["technique", "Technique"], ["bait", "Bait"], ["color", "Color"], ["area", "Area"], ["cover", "Cover"], ["front", "Front"], ["moon", "Moon"], ["wind", "Wind direction"], ["wind_speed", "Wind speed"], ["lake_level", "Lake level"], ["lake_trend", "Lake trend"], ["water_temp", "Water temp"], ["sky", "Sky"], ["season", "Season"], ["format", "Format"], ["division", "Division"]], "technique", v => { pt.by = v; pt.find = ""; $("#ptFind").value = ""; loadPatterns(); });
+  const tab = location.hash.slice(1);
+  show(loaders[tab] ? tab : "plan");
+  // Week-of refresh: once a day, whenever the app is opened. Marks the Upcoming tab when a plan moved.
+  fetch("/api/refresh").then(r => r.json()).then(j => {
+    const moved = (j.refreshed || []).filter(x => x.ok && (x.first_look || x.changes.length));
+    if (moved.length) { const b = document.querySelector('[data-tab="upcoming"]'); b.insertAdjacentHTML("beforeend", ' <span class="chip b-tournament" style="font-size:11px;padding:1px 7px" title="' + esc(moved.map(x => x.name + ": " + (x.first_look ? "first forecast look" : x.changes.join("; "))).join(" | ")) + '">' + (moved.some(x => !x.first_look) ? "changed" : "forecast in") + "</span>"); if (!$("#upcoming").hidden) loaders.upcoming(); }
+  }).catch(() => {});
+})();
+</script>
+</body>
+</html>
