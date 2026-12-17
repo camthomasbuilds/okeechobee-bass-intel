@@ -105,9 +105,9 @@ source backlog.
 
 **What the weekly run cannot do by itself:** read a recap and pull out the winner,
 baits and area. Step 4 tells you which pages changed; turning a page into data is done
-by a person or by Claude. The routine is: run the weekly command, ask Claude Code to
-"research the changed and unchecked sources in this week's report and write an inbox
-file", review the file, then run the weekly command again.
+by hand. The routine is: run the weekly command, research the changed and unchecked
+sources in this week's report and write an inbox file, review the file, then run the
+weekly command again.
 
 ### Adding new data (inbox files)
 
