@@ -200,6 +200,25 @@ details.fold>.body{padding:0 22px 20px} details.fold>.body>p{color:var(--sub);fo
 .top.on{display:block}
 @media(max-width:560px){.q{grid-template-columns:26px 1fr;padding:12px 16px}.q .m{grid-column:2;text-align:left}dl.spec{grid-template-columns:1fr;gap:2px 0}dl.spec dt{margin-top:8px;font-size:13px}}
 .dbb{display:grid;grid-template-columns:2fr 1.3fr 1.6fr .8fr .8fr auto;gap:8px;margin-top:8px;align-items:end}
+.rig{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:14px 0;border-top:1px solid var(--line)}
+.rig:first-child{border-top:0}
+.rig .no{width:30px;height:30px;border-radius:50%;background:var(--field);display:grid;place-items:center;font-weight:600;font-size:14px;margin-top:4px}
+.rig .fields{display:grid;gap:8px;min-width:0}
+.rig .fields.rod{grid-template-columns:2fr 1fr 1.2fr 1.2fr 1.6fr 1fr 1.4fr .8fr}
+.rig .fields.tie{grid-template-columns:1.6fr 2fr 1.4fr 1fr 2fr}
+.rig .who{font-size:13px;color:var(--sub);margin-bottom:6px}
+.rig .who b{color:var(--text);font-weight:600}
+.rig input,.rig select{padding:8px 11px;font-size:14px;border-radius:10px}
+.rig details{font-size:13px;color:var(--sub)}
+.rig details summary{cursor:pointer}
+.rig .tks{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}
+.rig .tks label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--text);white-space:nowrap}
+.rig .tks input{width:auto;padding:0}
+.rig.sug .fields.tie input,.rig.sug .fields.tie select{border-color:var(--orange)}
+.rig .sugn{display:none;font-size:12px;color:var(--orange)}
+.rig.sug .sugn{display:inline}
+.lu{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}
+@media (max-width:900px){.rig .fields.rod{grid-template-columns:1fr 1fr 1fr 1fr}.rig .fields.rod [data-k=name]{grid-column:1/-1}.rig .fields.tie{grid-template-columns:1fr 1fr}.rig .fields.tie [data-k=bait],.rig .fields.tie [data-k=notes]{grid-column:1/-1}}
 @media (max-width:640px){.dbb{grid-template-columns:1fr 1fr}.dbb [data-k=bait]{grid-column:1/-1}}
 </style>
 </head>
@@ -291,6 +310,11 @@ details.fold>.body{padding:0 22px 20px} details.fold>.body>p{color:var(--sub);fo
 
 <section id="tackle" hidden>
   <div class="hero"><h1>Tackle.</h1><p>What you own. Enter it once and every plan is checked against your box.</p></div>
+  <h2 class="sec" style="margin-top:0">My seven rods.</h2>
+  <p class="lede">Set these up once. Each tournament under Upcoming then gets its own lineup: what is tied on each rod that day. Your rods are your own record. They never count as evidence and never change a ranking.</p>
+  <div class="card"><div id="rdOut"></div>
+    <div style="margin-top:14px"><button class="btn" type="button" id="rdSave">Save my rods</button> <span class="err" id="rdMsg" role="status"></span></div></div>
+  <h2 class="sec">My bait box.</h2>
   <div class="card">
     <form id="tkForm" class="controls">
       <label class="f"><span>Bait</span><input name="bait" required placeholder="Gambler Fat Ace"></label>
@@ -1053,7 +1077,7 @@ function upCard(t) {
     <details class="fold" style="margin-top:18px;box-shadow:none;background:var(--field)"><summary>Most similar past tournaments <small>${t.closest.length}</small></summary><div class="body"><div class="list">${t.closest.map(c => `<div class="row" data-ev="${esc(c.event_id)}" style="cursor:pointer"><span class="d">${c.start_date ? esc(fmtDate(c.start_date)) : "No date"}</span><span><span class="t">${esc(c.tournament)}</span><br><span class="s">${esc(c.why.join("; "))}</span></span><span class="w" style="font-size:15px">${c.winning_weight_lb == null ? "" : lb(c.winning_weight_lb)}</span></div>`).join("")}</div></div></details>
     ${t.same_trail.length ? `<details class="fold" style="margin-top:10px;box-shadow:none;background:var(--field)"><summary>This trail on Okeechobee <small>${near.length} near this date, ${t.same_trail.length} in all</small></summary><div class="body">${near.length ? `<p>Within a month of this date</p>${hist(near)}` : ""}${t.same_trail.length > near.length ? `<p style="margin-top:14px">Other times of year</p>${hist(t.same_trail.filter(h => !h.near_date))}` : ""}</div></details>` : ""}
     ${t.days_until <= 7 ? `<div class="note">Close enough for a forecast. Open the full plan and enter the front, wind and lake level to sharpen the ranking.</div>` : ""}
-    <div class="acts"><button class="btn" data-plan="${esc(t.id)}">Open full game plan</button><a class="btn ghost" style="text-decoration:none" href="/offline?id=${esc(t.id)}" download>Save for my phone</a><a class="btn ghost" style="text-decoration:none" href="/offline?id=${esc(t.id)}&view=1" target="_blank" rel="noopener">Preview phone page</a><button class="btn ghost" data-del="${esc(t.id)}">Remove</button></div></article>`;
+    <div class="acts"><button class="btn" data-plan="${esc(t.id)}">Open full game plan</button><a class="btn ghost" style="text-decoration:none" href="/offline?id=${esc(t.id)}" download>Save for my phone</a><a class="btn ghost" style="text-decoration:none" href="/offline?id=${esc(t.id)}&view=1" target="_blank" rel="noopener">Preview phone page</a><button class="btn ghost" data-lineup="${esc(t.id)}">My seven setups${t.lineup_count ? ` · ${t.lineup_count} of 7 set` : ""}</button><button class="btn ghost" data-del="${esc(t.id)}">Remove</button></div><div class="lu" id="lu-${esc(t.id)}" hidden></div></article>`;
 }
 loaders.upcoming = async () => {
   const u = upData = await get("/api/upcoming");
@@ -1073,6 +1097,7 @@ $("#upOut").addEventListener("click", async e => {
   const del = e.target.closest("[data-del]"), add = e.target.closest("[data-add]"), pl = e.target.closest("[data-plan]"), ev = e.target.closest("[data-ev]");
   const dbf = e.target.closest("[data-debrief]");
   if (dbf) { window.dbPre = dbf.dataset.debrief; show("log"); scrollTo(0, 0); return; }
+  if (await luClick(e)) return;
   if (del) { await upPost({delete: +del.dataset.del}); loaders.upcoming(); }
   else if (add) { await upPost(JSON.parse(add.dataset.add)); loaders.upcoming(); }
   else if (e.target.closest("[data-refresh]")) { await upPost({refresh: true}); loaders.upcoming(); }
@@ -1169,7 +1194,79 @@ loaders.study = async () => {
 
 /* ---------- tackle ---------- */
 const tkPost = async body => { const r = await fetch("/api/tackle", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}); const j = await r.json(); if (!r.ok) throw new Error(j.error || "Request failed"); return j; };
+/* ---------- seven rods, and a lineup per tournament ---------- */
+const optList = (xs, cur, blank) => `<option value="">${esc(blank)}</option>` + xs.map(x => `<option${cur === x ? " selected" : ""}>${esc(x)}</option>`).join("");
+const rodLine = r => [r.rod_length, [r.power, r.action].filter(Boolean).join(" "), r.reel, r.gear_ratio, [r.line_lb != null ? r.line_lb + " lb" : null, r.line_type].filter(Boolean).join(" ")].filter(Boolean).join(" · ");
+const rodRow = (r, T) => `<div class="rig" data-slot="${r.slot}"><div class="no">${r.slot}</div><div><div class="fields rod">
+  <input data-k="name" placeholder="Nickname" value="${esc(r.name || "")}" aria-label="Rod ${r.slot} nickname">
+  <input data-k="rod_length" placeholder="Length" value="${esc(r.rod_length || "")}" aria-label="Rod length">
+  <select data-k="power" aria-label="Power">${optList(["Medium light", "Medium", "Medium heavy", "Heavy", "Extra heavy"], r.power, "Power")}</select>
+  <select data-k="action" aria-label="Action">${optList(["Moderate", "Moderate fast", "Fast", "Extra fast"], r.action, "Action")}</select>
+  <input data-k="reel" placeholder="Reel" value="${esc(r.reel || "")}" aria-label="Reel">
+  <input data-k="gear_ratio" placeholder="Ratio" value="${esc(r.gear_ratio || "")}" aria-label="Gear ratio">
+  <select data-k="line_type" aria-label="Line type">${optList(["Braid", "Fluorocarbon", "Monofilament", "Copolymer"], r.line_type, "Line")}</select>
+  <input data-k="line_lb" type="number" min="0" step="1" placeholder="lb" value="${r.line_lb ?? ""}" aria-label="Line pounds"></div>
+  <div class="fields" style="grid-template-columns:1fr 2fr;margin-top:8px;align-items:start"><details><summary>Set up for <span data-tkn>${r.techniques.length ? r.techniques.length + " technique" + (r.techniques.length > 1 ? "s" : "") : "any technique"}</span></summary><div class="tks">${T.map(t => `<label><input type="checkbox" value="${esc(t)}"${r.techniques.includes(t) ? " checked" : ""}>${esc(t)}</label>`).join("")}</div></details>
+  <input data-k="notes" placeholder="Notes" value="${esc(r.notes || "")}" aria-label="Notes"></div></div></div>`;
+async function loadRods() { const d = await get("/api/rods"); $("#rdOut").innerHTML = d.rods.map(r => rodRow(r, d.techniques)).join(""); }
+$("#rdOut").addEventListener("change", e => { const d = e.target.closest("details"); if (d) { const n = d.querySelectorAll("input:checked").length; d.querySelector("[data-tkn]").textContent = n ? n + " technique" + (n > 1 ? "s" : "") : "any technique"; } $("#rdMsg").textContent = ""; });
+$("#rdSave").addEventListener("click", async () => {
+  const m = $("#rdMsg"); m.style.color = ""; m.textContent = "";
+  try {
+    for (const row of document.querySelectorAll("#rdOut .rig")) {
+      const b = Object.fromEntries([...row.querySelectorAll("[data-k]")].map(i => [i.dataset.k, i.value]));
+      await post("/api/rods", {...b, slot: +row.dataset.slot, techniques: [...row.querySelectorAll(".tks input:checked")].map(i => i.value)});
+    }
+    await loadRods(); m.style.color = "var(--green)"; m.textContent = "Saved.";
+  } catch (x) { m.textContent = x.message; }
+});
+const tieRow = (r, T) => `<div class="rig${r.source === "game plan suggestion" ? " sug" : ""}" data-slot="${r.slot}"><div class="no">${r.slot}</div><div>
+  <div class="who"><b>${esc(r.rod.name || "Rod " + r.slot)}</b>${rodLine(r.rod) ? " · " + esc(rodLine(r.rod)) : r.rod.name ? "" : " · not set up yet (Tackle tab)"} <span class="sugn">· game plan suggestion, not saved yet</span></div>
+  <div class="fields tie"><select data-k="technique" aria-label="Technique">${optList(T, r.technique, "Technique")}</select>
+  <input data-k="bait" placeholder="Bait" value="${esc(r.bait || "")}" aria-label="Bait"><input data-k="color" placeholder="Color" value="${esc(r.color || "")}" aria-label="Color">
+  <input data-k="weight" placeholder="Weight" value="${esc(r.weight || "")}" aria-label="Weight"><input data-k="notes" placeholder="Notes" value="${esc(r.notes || "")}" aria-label="Notes"></div></div></div>`;
+const luFilled = row => [...row.querySelectorAll("[data-k]")].some(i => i.value.trim());
+async function luOpen(id, box) {
+  box.hidden = false; box.innerHTML = '<p class="lede">Loading your rods…</p>';
+  const d = await get("/api/lineup?tournament=" + encodeURIComponent(id)); box._tech = d.techniques;
+  box.innerHTML = `<h3 style="font-size:19px;margin:14px 0 2px">My seven setups</h3><p class="lede" style="margin:0 0 6px">What is tied on each rod for this tournament. Yours to choose; the game plan can fill the empty rods as a starting point.</p>
+    <div data-rows>${d.rows.map(r => tieRow(r, d.techniques)).join("")}</div>
+    <div class="acts" style="margin-top:12px"><button class="btn" type="button" data-lusave="${esc(id)}">Save lineup</button><button class="btn ghost" type="button" data-lufill="${esc(id)}">Fill empty rods from the game plan</button><button class="btn ghost" type="button" data-luclear="1">Clear all</button> <span class="err" data-lumsg role="status"></span></div>`;
+}
+async function luClick(e) {
+  const open = e.target.closest("[data-lineup]"), save = e.target.closest("[data-lusave]"), fill = e.target.closest("[data-lufill]"), clear = e.target.closest("[data-luclear]");
+  if (!(open || save || fill || clear)) return false;
+  const box = open ? $("#lu-" + CSS.escape(open.dataset.lineup)) : e.target.closest(".lu"), msg = box.querySelector("[data-lumsg]");
+  const say = (t, ok) => { if (msg) { msg.style.color = ok ? "var(--green)" : ""; msg.textContent = t; } };
+  try {
+    if (open) { if (box.hidden) await luOpen(open.dataset.lineup, box); else box.hidden = true; }
+    else if (clear) { box.querySelectorAll(".rig").forEach(r => { r.classList.remove("sug"); r.querySelectorAll("[data-k]").forEach(i => i.value = ""); }); say("Cleared. Save to keep it that way."); }
+    else if (fill) {
+      say("Building the game plan…");
+      const d = await get("/api/lineup?suggest=1&tournament=" + encodeURIComponent(fill.dataset.lufill));
+      // Rods you already filled keep their place: the picks go on the empty rods, and a technique you already chose is skipped.
+      const rows = [...box.querySelectorAll(".rig")], taken = new Set(rows.filter(luFilled).map(r => r.querySelector("[data-k=technique]").value).filter(Boolean));
+      const picks = d.suggestion.filter(p => p.technique && !taken.has(p.technique)); let n = 0;
+      const put = (row, p) => { for (const k of ["technique", "bait", "color", "weight"]) row.querySelector(`[data-k=${k}]`).value = p[k] || ""; row.classList.add("sug"); n++; };
+      for (const p of [...picks]) { const row = rows.find(r => +r.dataset.slot === p.slot); if (row && !luFilled(row)) { put(row, p); picks.splice(picks.indexOf(p), 1); } }
+      for (const row of rows) { if (!picks.length) break; if (!luFilled(row)) put(row, picks.shift()); }
+      say(n ? `${n} rod${n > 1 ? "s" : ""} filled from the game plan. Change what you like, then save.` : "No empty rods to fill.", true);
+    }
+    else if (save) {
+      const rows = [...box.querySelectorAll(".rig")].map(r => ({slot: +r.dataset.slot, ...Object.fromEntries([...r.querySelectorAll("[data-k]")].map(i => [i.dataset.k, i.value]))}));
+      await post("/api/lineup", {tournament_id: +save.dataset.lusave, rows});
+      box.querySelectorAll(".rig.sug").forEach(r => r.classList.remove("sug"));
+      const n = rows.filter(r => ["technique", "bait", "color", "weight", "notes"].some(k => r[k].trim())).length, b = document.querySelector(`[data-lineup="${CSS.escape(save.dataset.lusave)}"]`);
+      if (b) b.textContent = "My seven setups" + (n ? ` · ${n} of 7 set` : "");
+      say("Saved. Save the phone page again to carry it with you.", true);
+    }
+  } catch (x) { say(x.message); }
+  return true;
+}
+$("#upOut").addEventListener("input", e => { const r = e.target.closest(".lu .rig"); if (r) { r.classList.remove("sug"); const m = r.closest(".lu").querySelector("[data-lumsg]"); if (m) m.textContent = ""; } });
+
 loaders.tackle = async () => {
+  await loadRods();
   const t = await get("/api/tackle");
   if (!$("#tkTech").options.length) $("#tkTech").innerHTML = `<option value="">Work it out from the name</option>` + t.techniques.map(n => `<option>${esc(n)}</option>`).join("");
   const groups = {};
@@ -1201,6 +1298,9 @@ function dbReset(pre) {
 function dbFromPick() {
   const f = $("#dbForm"), t = dbData.to_debrief.find(x => String(x.id) === $("#dbPick").value);
   f.tournament_id.value = t ? t.id : ""; if (t) { f.date.value = t.date; f.name.value = t.name; f.boater_style.value = t.boater || ""; }
+  // Start "What you threw" from the lineup saved for this tournament, when nothing has been typed there yet.
+  const typed = [...document.querySelectorAll("#dbBaits [data-k=bait]")].some(i => i.value.trim()), L = ((t && t.lineup) || []).filter(r => r.bait || r.technique);
+  if (L.length && !typed) $("#dbBaits").innerHTML = L.map(r => dbBaitRow({bait: r.bait || r.technique, color: r.color, technique: r.technique})).join("");
 }
 async function loadDebriefs(pre) {
   dbData = await get("/api/debriefs");
