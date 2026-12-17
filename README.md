@@ -139,9 +139,6 @@ This project is a small, complete example of skills that carry beyond fishing:
   isn't enough signal.
 - **Product thinking.** Building for the moment of use: a phone page that works with no signal
   on the water, not just a spreadsheet at home.
-- **AI-assisted delivery.** I directed the design and build with Claude Code as an AI pair
-  programmer: setting requirements, data rules and acceptance tests, and reviewing the
-  output. It shows how one person can ship a working data product quickly and at zero cost.
 
 ## Constraints and trade-offs
 
