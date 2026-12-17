@@ -69,7 +69,7 @@ let store = null; try { localStorage.setItem("okee-t", "1"); localStorage.remove
 let log = store ? JSON.parse(store.getItem(KEY) || "[]") : [];
 const $ = s => document.querySelector(s), esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 if (!store) $("#warn").textContent = "This browser will not keep the log if the page is closed. Copy the day before closing it.";
-$("#rod").innerHTML = D.rods.map((r, i) => `<option value="${i}">${esc(r.label)}${r.color ? " · " + esc(r.color) : ""}</option>`).join("") + '<option value="other">Something else</option>';
+$("#rod").innerHTML = D.rods.map((r, i) => `<option value="${i}">${r.no}. ${esc(r.label)}${r.technique && r.bait ? " · " + esc(r.bait.replace(/\s*\(.*?\)/g, "")) : ""}${r.color ? " · " + esc(r.color) : ""}</option>`).join("") + '<option value="other">Something else</option>';
 function save() { if (store) store.setItem(KEY, JSON.stringify(log)); draw(); }
 function hm(t) { const d = new Date(t); let h = d.getHours(), m = d.getMinutes(); return `${(h + 11) % 12 + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; }
 function draw() {

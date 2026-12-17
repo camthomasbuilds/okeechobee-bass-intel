@@ -1100,7 +1100,7 @@ $("#upOut").addEventListener("click", async e => {
   const del = e.target.closest("[data-del]"), add = e.target.closest("[data-add]"), pl = e.target.closest("[data-plan]"), ev = e.target.closest("[data-ev]");
   const dbf = e.target.closest("[data-debrief]");
   if (dbf) { window.dbPre = dbf.dataset.debrief; show("log"); scrollTo(0, 0); return; }
-  if (await luClick(e)) return;
+  if (e.target.closest("[data-lineup], [data-lusave], [data-lufill], [data-luclear]")) { luClick(e); return; }
   if (del) { delete luDraft[del.dataset.del]; await upPost({delete: +del.dataset.del}); loaders.upcoming(); }
   else if (add) { await upPost(JSON.parse(add.dataset.add)); loaders.upcoming(); }
   else if (e.target.closest("[data-refresh]")) { await upPost({refresh: true}); loaders.upcoming(); }
@@ -1198,7 +1198,7 @@ loaders.study = async () => {
 /* ---------- tackle ---------- */
 const tkPost = async body => { const r = await fetch("/api/tackle", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}); const j = await r.json(); if (!r.ok) throw new Error(j.error || "Request failed"); return j; };
 /* ---------- seven rods, and a lineup per tournament ---------- */
-const optList = (xs, cur, blank) => `<option value="">${esc(blank)}</option>` + xs.map(x => `<option${cur === x ? " selected" : ""}>${esc(x)}</option>`).join("");
+const optList = (xs, cur, blank) => `<option value="">${esc(blank)}</option>` + (cur && !xs.includes(cur) ? [cur, ...xs] : xs).map(x => `<option${cur === x ? " selected" : ""}>${esc(x)}</option>`).join("");
 const rodLine = r => [r.rod_length, [r.power, r.action].filter(Boolean).join(" "), r.reel, r.gear_ratio, [r.line_lb != null ? r.line_lb + " lb" : null, r.line_type].filter(Boolean).join(" ")].filter(Boolean).join(" · ");
 const rodRow = (r, T) => `<div class="rig" data-slot="${r.slot}"><div class="no">${r.slot}</div><div><div class="fields rod">
   <input data-k="name" placeholder="Nickname" value="${esc(r.name || "")}" aria-label="Rod ${r.slot} nickname">
@@ -1216,10 +1216,8 @@ $("#rdOut").addEventListener("change", e => { const d = e.target.closest("detail
 $("#rdSave").addEventListener("click", async () => {
   const m = $("#rdMsg"); m.style.color = ""; m.textContent = "";
   try {
-    for (const row of document.querySelectorAll("#rdOut .rig")) {
-      const b = Object.fromEntries([...row.querySelectorAll("[data-k]")].map(i => [i.dataset.k, i.value]));
-      await post("/api/rods", {...b, slot: +row.dataset.slot, techniques: [...row.querySelectorAll(".tks input:checked")].map(i => i.value)});
-    }
+    await post("/api/rods", {rods: [...document.querySelectorAll("#rdOut .rig")].map(row => ({...Object.fromEntries([...row.querySelectorAll("[data-k]")].map(i => [i.dataset.k, i.value])),
+      slot: +row.dataset.slot, techniques: [...row.querySelectorAll(".tks input:checked")].map(i => i.value)}))});
     await loadRods(); m.style.color = "var(--green)"; m.textContent = "Saved.";
   } catch (x) { m.textContent = x.message; }
 });
