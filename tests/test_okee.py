@@ -1173,5 +1173,40 @@ class Setups(Base):
         self.assertEqual([r.get("technique") for r in plain][:4], ["Flipping and pitching", "Swimming worm", "Bladed jig", None])
 
 
+    def test_setup_api(self):
+        from okee import server
+        self.seed()
+        tid = self.tour()
+        api = lambda path, q=None, body=None: server.api(self.con, path, q or {}, body)
+        self.assertTrue(api("/api/rods", body={"slot": 1, "name": "Worm rod", "techniques": ["Swimming worm"]})["saved"])
+        got = api("/api/rods")
+        self.assertEqual(got["rods"][0]["name"], "Worm rod")
+        self.assertIn("Swimming worm", got["techniques"])
+        self.assertTrue(api("/api/lineup", body={"tournament_id": tid, "rows": [{"slot": 1, "bait": "Speed Worm", "technique": "Swimming worm"}]})["saved"])
+        lu = api("/api/lineup", {"tournament": [str(tid)], "suggest": ["1"]})
+        self.assertEqual((lu["tournament"]["name"], lu["rows"][0]["bait"], len(lu["rows"])), ("Club day", "Speed Worm", 7))
+        self.assertEqual(len(lu["suggestion"]), 7)
+        filled = [r for r in lu["suggestion"] if r.get("technique")]
+        self.assertTrue(filled)
+        self.assertTrue(all(r["source"] == "game plan suggestion" for r in filled))
+        self.assertEqual(len({r["technique"] for r in filled}), len(filled))        # no technique twice
+        self.assertNotIn("suggestion", api("/api/lineup", {"tournament": [str(tid)]}))
+        with self.assertRaises(ValueError):
+            api("/api/lineup", {"tournament": ["999"]})
+        card = api("/api/upcoming", {"refresh": ["0"]})["upcoming"][0]
+        self.assertEqual(card["lineup_count"], 1)
+        api("/api/upcoming", body={"delete": tid})
+        self.assertEqual(self.count("my_lineups"), 0)
+
+    def test_debrief_list_carries_the_lineup(self):
+        from okee import server, setups
+        self.con.execute("INSERT INTO my_tournaments(date,name,created_at) VALUES('2020-01-09','Old day','x')")
+        self.con.commit()
+        tid = self.one("SELECT id FROM my_tournaments")[0]
+        setups.save_lineup(self.con, tid, [{"slot": 4, "bait": "Frog", "technique": "Frog"}])
+        td = server.api(self.con, "/api/debriefs", {}, None)["to_debrief"][0]
+        self.assertEqual([(r["slot"], r["bait"]) for r in td["lineup"]], [(4, "Frog")])
+
+
 if __name__ == "__main__":
     unittest.main()

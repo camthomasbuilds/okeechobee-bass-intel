@@ -136,8 +136,9 @@ def api(con, path, q, body=None):
             return {"saved": edge.save_debrief(con, body)}
         return {"debriefs": edge.debriefs(con), "styles": [[k, v["label"]] for k, v in mine.STYLES.items()],
                 "techniques": [n for n, _ in analysis.TECHNIQUES],
-                "to_debrief": db.rows(con, "SELECT t.* FROM my_tournaments t WHERE t.date < ? AND NOT EXISTS"
-                                           " (SELECT 1 FROM my_debriefs d WHERE d.tournament_id=t.id) ORDER BY t.date DESC", (date.today().isoformat(),))}
+                "to_debrief": [dict(t, lineup=db.rows(con, "SELECT slot, technique, bait, color, weight FROM my_lineups WHERE tournament_id=? ORDER BY slot", (t["id"],)))
+                               for t in db.rows(con, "SELECT t.* FROM my_tournaments t WHERE t.date < ? AND NOT EXISTS"
+                                                     " (SELECT 1 FROM my_debriefs d WHERE d.tournament_id=t.id) ORDER BY t.date DESC", (date.today().isoformat(),))]}
     if path == "/api/sprays":
         if body is not None:
             if body.get("delete") is not None:
@@ -155,6 +156,30 @@ def api(con, path, q, body=None):
                 return {"deleted": True}
             return {"saved": True, "technique": mine.add_tackle(con, body.get("bait"), body.get("color"), num(body.get("weight_oz")), body.get("technique") or None)}
         return {"items": mine.tackle(con), "techniques": [n for n, _ in analysis.TECHNIQUES]}
+    if path == "/api/rods":
+        from . import setups
+        if body is not None:
+            setups.save_rod(con, body.get("slot"), body)
+            return {"saved": True}
+        return {"rods": setups.rods(con), "techniques": [n for n, _ in analysis.TECHNIQUES]}
+    if path == "/api/lineup":
+        from . import setups
+        if body is not None:
+            setups.save_lineup(con, body.get("tournament_id"), body.get("rows"))
+            return {"saved": True}
+        t = next(iter(db.rows(con, "SELECT * FROM my_tournaments WHERE id=?", (int(g("tournament") or 0),))), None)
+        if t is None:
+            raise ValueError("That tournament is not in your list")
+        out = {"tournament": t, "rows": setups.lineup(con, t["id"]), "techniques": [n for n, _ in analysis.TECHNIQUES]}
+        if g("suggest"):
+            # Back-seat rods first (this is a co-angler's lineup), then the rest of the plan's seven. No technique twice.
+            c = mine.card(con, dict(t), date.today())
+            picks = []
+            for r in c["back_seat_plan"]["rods"] + c["rods"]:
+                if r["technique"] not in {p["technique"] for p in picks}:
+                    picks.append({k: r.get(k) for k in ("technique", "bait", "color", "weight")})
+            out["suggestion"] = setups.suggest(setups.rods(con), picks[:7])
+        return out
     if path == "/api/forecast":
         d = units.parse_date(g("date"))
         if d is None:
@@ -194,6 +219,7 @@ def api(con, path, q, body=None):
             if body.get("delete") is not None:
                 con.execute("DELETE FROM my_tournaments WHERE id=?", (int(body["delete"]),))
                 con.execute("DELETE FROM plan_snapshots WHERE tournament_id=?", (int(body["delete"]),))
+                con.execute("DELETE FROM my_lineups WHERE tournament_id=?", (int(body["delete"]),))
                 con.commit()
                 return {"deleted": True}
             if body.get("update") is not None:
@@ -228,7 +254,8 @@ def api(con, path, q, body=None):
         sched = db.rows(con, "SELECT event_id, tournament, trail, start_date, format FROM events WHERE occurrence_status='scheduled' AND start_date>=? ORDER BY start_date", (today.isoformat(),))
         have = {(m["date"], m["trail"]) for m in mine_rows}
         return {"today": today.isoformat(), "refreshed": refreshed,
-                "upcoming": [mine.card(con, dict(m), today, box) for m in mine_rows if m["date"] >= today.isoformat()],
+                "upcoming": [dict(mine.card(con, dict(m), today, box), lineup_count=con.execute("SELECT count(*) FROM my_lineups WHERE tournament_id=?", (m["id"],)).fetchone()[0])
+                             for m in mine_rows if m["date"] >= today.isoformat()],
                 "passed": [dict(m, debriefed=bool(con.execute("SELECT 1 FROM my_debriefs WHERE tournament_id=?", (m["id"],)).fetchone()))
                            for m in mine_rows if m["date"] < today.isoformat()],
                 "suggestions": [s for s in sched if (s["start_date"], s["trail"]) not in have],
