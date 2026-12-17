@@ -178,7 +178,8 @@ def api(con, path, q, body=None):
             for r in c["back_seat_plan"]["rods"] + c["rods"]:
                 if r["technique"] not in {p["technique"] for p in picks}:
                     picks.append({k: r.get(k) for k in ("technique", "bait", "color", "weight")})
-            out["suggestion"] = setups.suggest(setups.rods(con), picks[:7])
+            filled = [int(x) for x in (g("filled") or "").split(",") if x.strip().isdigit()]
+            out["suggestion"] = setups.suggest(setups.rods(con), picks[:7], skip=filled, have=[x for x in (g("have") or "").split("|") if x])
         return out
     if path == "/api/forecast":
         d = units.parse_date(g("date"))

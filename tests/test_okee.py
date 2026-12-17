@@ -1117,7 +1117,7 @@ class OnTheWater(Base):
 
 class Setups(Base):
     def tour(self):
-        self.con.execute("INSERT INTO my_tournaments(date,name,created_at) VALUES('2027-01-09','Club day','x')")
+        self.con.execute("INSERT INTO my_tournaments(date,name,created_at) VALUES('2099-01-09','Club day','x')")
         self.con.commit()
         return self.one("SELECT id FROM my_tournaments")[0]
 
@@ -1229,6 +1229,33 @@ class Setups(Base):
         self.assertIn("ZZ Test Blade", water)
         data = json.loads(water.split('id="data">')[1].split("</script>")[0].replace("<\\/", "</"))
         self.assertEqual([r["bait"] for r in data["rods"]], ["ZZ Test Blade"])
+        self.assertIn("Your seven setups", water)
+        self.assertNotIn("Back-seat order from co-angler reports", water)
+        self.assertIn('<div class="k">2</div>', water)                              # numbered by rod, not by position
+
+    def test_on_water_never_invents_a_technique(self):
+        from okee import mine, onwater, setups
+        self.seed()
+        tid = self.tour()
+        t = dict(self.con.execute("SELECT * FROM my_tournaments WHERE id=?", (tid,)).fetchone())
+        setups.save_lineup(self.con, tid, [{"slot": 5, "bait": "Speed Worm"}, {"slot": 6, "notes": "spare"}])
+        water = onwater.page(mine.card(self.con, t, date(2026, 12, 16)), None)
+        data = json.loads(water.split('id="data">')[1].split("</script>")[0].replace("<\\/", "</"))
+        self.assertEqual([(r["label"], r["technique"], r["bait"]) for r in data["rods"]], [("Speed Worm", None, "Speed Worm")])       # a notes-only rod is not a bait
+        self.assertIn('technique: r ? r.technique : null', water)
+        self.assertIn('r.bait || r.label', water)
+
+    def test_fill_keeps_filled_rods_and_rank_order(self):
+        from okee import server, setups
+        picks = [{"technique": f"T{i}", "bait": f"B{i}", "color": None, "weight": None} for i in range(1, 8)]
+        got = setups.suggest(setups.rods(self.con), picks, skip=[1, 2, 3, 4, 5], have=["T2"])
+        self.assertEqual([(r["slot"], r.get("technique")) for r in got], [(1, None), (2, None), (3, None), (4, None), (5, None), (6, "T1"), (7, "T3")])
+        self.seed()
+        tid = self.tour()
+        lu = server.api(self.con, "/api/lineup", {"tournament": [str(tid)], "suggest": ["1"]})
+        top = [r["technique"] for r in lu["suggestion"] if r.get("technique")]
+        part = server.api(self.con, "/api/lineup", {"tournament": [str(tid)], "suggest": ["1"], "filled": ["1,2,3,4,5"], "have": [top[0]]})
+        self.assertEqual([r.get("technique") for r in part["suggestion"]], [None] * 5 + top[1:3])
 
 
 if __name__ == "__main__":

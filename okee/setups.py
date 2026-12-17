@@ -73,9 +73,12 @@ def save_lineup(con, tid, rows):
     con.commit()
 
 
-def suggest(rod_list, picks):
+def suggest(rod_list, picks, skip=(), have=()):
     """Put the plan's picks on rods: first on a rod marked for that technique, then on the free rods in order.
-    A slot with no pick stays empty; nothing is added to a pick."""
+    Rods in `skip` (already filled by the user) are left alone and techniques in `have` are not offered again, so the
+    free rods get the highest-ranked picks that are left. A slot with no pick stays empty; nothing is added to a pick."""
+    rod_list = [r for r in rod_list if r["slot"] not in set(skip)]
+    picks = [p for p in picks if p.get("technique") not in set(have)][:len(rod_list)]
     placed, left = {}, []
     for p in picks:
         n = next((r["slot"] for r in rod_list if r["slot"] not in placed and p.get("technique") in (r.get("techniques") or [])), None)

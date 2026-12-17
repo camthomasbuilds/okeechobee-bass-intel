@@ -35,18 +35,24 @@ def page(c, hours, saved_at=None):
     d = units.parse_date(c["date"])
     sm = solunar.for_day(d)
     rods = [{"technique": r["technique"], "bait": r["bait"], "color": r.get("color"), "weight": r.get("weight")} for r in (c.get("back_seat") or c["rods"])[:5]]
+    rods_note = "Back-seat order from co-angler reports, then the top tournament rods."
     for r in c["rods"][:3]:
         if r["technique"] not in {x["technique"] for x in rods}:
             rods.append({"technique": r["technique"], "bait": r["bait"], "color": r.get("color"), "weight": r.get("weight")})
-    if c.get("my_lineup"):          # the user's own seven setups replace the plan's rods on tournament day
-        rods = [{"technique": r["technique"] or r["bait"] or f"Rod {r['slot']}", "bait": r["bait"], "color": r["color"], "weight": r["weight"]} for r in c["my_lineup"]]
+    for i, r in enumerate(rods):
+        r.update(no=i + 1, label=r["technique"])
+    mine_rods = [r for r in c.get("my_lineup") or [] if r["technique"] or r["bait"]]
+    if mine_rods:                   # the user's own seven setups replace the plan's rods on tournament day
+        # The technique stays exactly what the user picked (or empty): the label is for display only and is never logged as one.
+        rods = [{"no": r["slot"], "label": r["technique"] or r["bait"], "technique": r["technique"], "bait": r["bait"], "color": r["color"], "weight": r["weight"]} for r in mine_rods]
+        rods_note = "Your seven setups. Your own lineup, not a ranking."
     data = {"date": c["date"], "name": c["name"] or "Tournament", "rods": rods, "hours": hours, "mark": LOG_MARK}
     hrs = "".join(f'<tr><td>{(x["hour"] - 1) % 12 + 1}{"a" if x["hour"] < 12 else "p"}</td><td><b>{round(x["wind"])}</b>'
                   f'{f" g{round(x["gust"])}" if x["gust"] else ""}</td><td>{h(x["from"] or "")}</td><td>{x["cloud"]}%</td><td>{x["rain"]}%</td><td>{round(x["temp"])}°</td></tr>'
                   for x in hours) if hours else ""
     per = " · ".join(f'{p["kind"]} {p["from"]}–{p["to"]}' for p in sm["periods"] if p["in_fishing_hours"]) or "none in fishing hours"
-    rod_rows = "".join(f'<div class="row"><div class="k">{i + 1}</div><div class="b"><div class="t">{h(r["technique"])}</div>'
-                       f'<div class="s">{h(" · ".join(x for x in (r["bait"], r["color"], r["weight"]) if x))}</div></div></div>' for i, r in enumerate(rods))
+    rod_rows = "".join(f'<div class="row"><div class="k">{r["no"]}</div><div class="b"><div class="t">{h(r["label"])}</div>'
+                       f'<div class="s">{h(" · ".join(x for x in (r["bait"] if r["technique"] else None, r["color"], r["weight"]) if x))}</div></div></div>' for r in rods)
     css = CSS + """
 table.h{width:100%;border-collapse:collapse;font-size:15px}table.h td,table.h th{padding:6px 4px;text-align:left;border-top:1px solid var(--line)}
 table.h th{font-size:12px;color:var(--sub);font-weight:600;border-top:0}
@@ -63,7 +69,7 @@ let store = null; try { localStorage.setItem("okee-t", "1"); localStorage.remove
 let log = store ? JSON.parse(store.getItem(KEY) || "[]") : [];
 const $ = s => document.querySelector(s), esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 if (!store) $("#warn").textContent = "This browser will not keep the log if the page is closed. Copy the day before closing it.";
-$("#rod").innerHTML = D.rods.map((r, i) => `<option value="${i}">${esc(r.technique)}${r.color ? " · " + esc(r.color) : ""}</option>`).join("") + '<option value="other">Something else</option>';
+$("#rod").innerHTML = D.rods.map((r, i) => `<option value="${i}">${esc(r.label)}${r.color ? " · " + esc(r.color) : ""}</option>`).join("") + '<option value="other">Something else</option>';
 function save() { if (store) store.setItem(KEY, JSON.stringify(log)); draw(); }
 function hm(t) { const d = new Date(t); let h = d.getHours(), m = d.getMinutes(); return `${(h + 11) % 12 + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; }
 function draw() {
@@ -73,7 +79,8 @@ function draw() {
 }
 function add(outcome) {
   const v = $("#rod").value, r = v === "other" ? null : D.rods[+v];
-  const bait = r ? r.technique + (r.bait ? ", " + r.bait.replace(/\s*\(.*?\)/g, "") : "") : ($("#other").value.trim() || "Not named");
+  const clean = s => s.replace(/\s*\(.*?\)/g, "");
+  const bait = r ? (r.technique && r.bait ? r.technique + ", " + clean(r.bait) : clean(r.bait || r.label)) : ($("#other").value.trim() || "Not named");
   log.push({t: Date.now(), outcome, bait, technique: r ? r.technique : null, color: r ? r.color : null, note: $("#note").value.trim() || null});
   $("#note").value = ""; save();
 }
@@ -112,7 +119,7 @@ draw();
 <p class="note" id="copied"></p><textarea id="out" hidden rows="5" style="width:100%"></textarea>
 <h2>Wind by the hour</h2><p class="sub" id="fcErr">{h("From the forecast saved " + saved + ". Modelled.") if hours else "The forecast did not reach this date when the page was saved. Tap Update the wind on the day."}</p>
 <div class="card" id="hwrap" style="padding:6px 12px"{"" if hours else " hidden"}><table class="h"><thead><tr><th>Hour</th><th>Wind, mph</th><th>From</th><th>Cloud</th><th>Rain</th><th>Air</th></tr></thead><tbody id="hrs">{hrs}</tbody></table></div>
-<h2>Rods</h2><p class="sub">Back-seat order from co-angler reports, then the top tournament rods.</p><div class="card">{rod_rows}</div>
+<h2>Rods</h2><p class="sub">{h(rods_note)}</p><div class="card">{rod_rows}</div>
 <p class="note" style="margin-top:30px">The log is kept only in this browser on this phone. Copy the day and paste it under My Log in the app to turn it into a debrief. Sun and moon are calculated; the hourly wind is modelled.</p>"""
     return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>On the water · {h(c["name"] or "Tournament")} · {h(c["date"])}</title><style>{css}</style></head><body><main>{body}</main>'
