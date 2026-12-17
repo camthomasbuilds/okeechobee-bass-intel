@@ -456,3 +456,17 @@ only for tournament days, to keep it small.
   gives text to paste under My Log → "Paste a day's log", which makes a debrief (bites and keepers per bait, best hour,
   the timeline as notes). The page must be opened in a real browser (Chrome on Android opens a downloaded file; on an
   iPhone the Files preview does not run the page's buttons).
+
+## My seven rods and tournament lineups (added 2026-12-16)
+
+- **My seven rods** (Tackle tab): seven slots for the rods you carry. Each takes a nickname, length, power, action, reel,
+  gear ratio, line type and pound test, the techniques the rod is set up for, and notes. Everything is optional.
+- **My seven setups** (button on each tournament under Upcoming): what is tied on each rod for that tournament: technique,
+  bait, color, weight and notes. "Fill empty rods from the game plan" puts the plan's top picks on the rods you have not
+  filled, matching a pick to a rod marked for that technique where it can. Filled picks are outlined as suggestions until
+  you change or save them. Unsaved edits are kept while you move between tabs.
+- A saved lineup is printed on the tournament's phone page ("Your seven setups") and becomes the rod list on the
+  on-the-water page. Save the phone page again after changing the lineup.
+- In a debrief, "Start from my lineup" adds the lineup's baits as marked rows. A marked row you do not touch is left out
+  when you save, so a rod you never picked up is never recorded as fished.
+- Rods and lineups are your own choices. They are never evidence and never change a ranking.

@@ -200,6 +200,8 @@ details.fold>.body{padding:0 22px 20px} details.fold>.body>p{color:var(--sub);fo
 .top.on{display:block}
 @media(max-width:560px){.q{grid-template-columns:26px 1fr;padding:12px 16px}.q .m{grid-column:2;text-align:left}dl.spec{grid-template-columns:1fr;gap:2px 0}dl.spec dt{margin-top:8px;font-size:13px}}
 .dbb{display:grid;grid-template-columns:2fr 1.3fr 1.6fr .8fr .8fr auto;gap:8px;margin-top:8px;align-items:end}
+.dbb[data-pre] input,.dbb[data-pre] select{border-color:var(--orange)}
+.dbb[data-pre]::before{content:"from your lineup";grid-column:1/-1;font-size:12px;color:var(--orange)}
 .rig{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:14px 0;border-top:1px solid var(--line)}
 .rig:first-child{border-top:0}
 .rig .no{width:30px;height:30px;border-radius:50%;background:var(--field);display:grid;place-items:center;font-weight:600;font-size:14px;margin-top:4px}
@@ -347,7 +349,7 @@ details.fold>.body{padding:0 22px 20px} details.fold>.body>p{color:var(--sub);fo
       <label class="f"><span>When they bit</span><input name="best_time" placeholder="After 11, once the wind laid down"></label>
       <label class="f"><span>Where</span><input name="areas" placeholder="Harney Pond, outside reed line"></label>
       <label class="f"><span>Conditions</span><input name="conditions" placeholder="Post-front, NE 12, clear"></label>
-      <div class="f" style="grid-column:1/-1;min-width:0"><label class="f"><span>What you threw</span></label><div id="dbBaits"></div><button class="btn ghost" type="button" id="dbAdd" style="margin-top:8px;padding:6px 14px;font-size:14px">Add another bait</button></div>
+      <div class="f" style="grid-column:1/-1;min-width:0"><label class="f"><span>What you threw</span></label><div id="dbBaits"></div><button class="btn ghost" type="button" id="dbAdd" style="margin-top:8px;padding:6px 14px;font-size:14px">Add another bait</button> <button class="btn ghost" type="button" id="dbLineup" style="margin-top:8px;padding:6px 14px;font-size:14px" hidden>Start from my lineup</button><p class="lede" id="dbPreNote" style="margin:8px 0 0;font-size:13px" hidden>Rows marked "from your lineup" are only what you planned to throw. Enter bites or keepers (0 counts) on the ones you actually threw. A marked row you leave untouched is left out when you save.</p></div>
       <label class="f" style="grid-column:1/-1"><span>What you would change next time</span><input name="change_next" placeholder="Start with the swim jig on the outside edge instead of following the boater in"></label>
       <label class="f" style="grid-column:1/-1"><span>Anything else</span><input name="notes"></label>
       <div><button class="btn" type="submit" id="dbSave">Save debrief</button> <button class="btn ghost" type="button" id="dbCancel" hidden>Cancel edit</button><div class="err" id="dbErr" role="alert"></div></div>
@@ -1086,6 +1088,7 @@ loaders.upcoming = async () => {
   const sug = u.suggestions.length ? `<div class="note"><b>On a published schedule:</b> ${u.suggestions.map(s => `${esc(fmtDate(s.start_date))}, ${esc(s.tournament)}${/no co-?anglers/i.test(s.format || "") ? " (no co-anglers)" : ""} <button class="btn ghost" style="padding:4px 12px;font-size:13px" data-add='${esc(JSON.stringify({date: s.start_date, name: s.tournament, trail: s.trail}))}'>Add</button>`).join("<br>")}</div>` : "";
   $("#upOut").innerHTML = (u.upcoming.length ? u.upcoming.map(upCard).join("") : `<div class="empty" style="margin-top:22px">No tournaments added yet. Add your next one above and its plan appears here.</div>`) + sug
     + (u.passed.length ? `<details class="fold" style="margin-top:22px"><summary>Already fished <small>${u.passed.length}</small></summary><div class="body">${u.passed.map(p => `<p>${esc(fmtDate(p.date))} · ${esc(p.name)} ${p.debriefed ? '<span class="chip b-personal">Debriefed</span>' : `<button class="btn" style="padding:4px 12px;font-size:13px" data-debrief="${esc(p.id)}">Debrief it</button>`} <button class="btn ghost" style="padding:4px 12px;font-size:13px" data-del="${esc(p.id)}">Remove</button></p>`).join("")}<p>A debrief takes ten minutes and counts toward every later plan.</p></div></details>` : "");
+  luReopen();
 };
 const upPost = async body => { const r = await fetch("/api/upcoming", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}); const j = await r.json(); if (!r.ok) throw new Error(j.error || "Request failed"); return j; };
 $("#upForm").addEventListener("submit", async e => {
@@ -1098,7 +1101,7 @@ $("#upOut").addEventListener("click", async e => {
   const dbf = e.target.closest("[data-debrief]");
   if (dbf) { window.dbPre = dbf.dataset.debrief; show("log"); scrollTo(0, 0); return; }
   if (await luClick(e)) return;
-  if (del) { await upPost({delete: +del.dataset.del}); loaders.upcoming(); }
+  if (del) { delete luDraft[del.dataset.del]; await upPost({delete: +del.dataset.del}); loaders.upcoming(); }
   else if (add) { await upPost(JSON.parse(add.dataset.add)); loaders.upcoming(); }
   else if (e.target.closest("[data-refresh]")) { await upPost({refresh: true}); loaders.upcoming(); }
   else if (pl) { const t = upData.upcoming.find(x => String(x.id) === pl.dataset.plan), c = (t.forecast && t.forecast.conditions) || {};
@@ -1226,12 +1229,17 @@ const tieRow = (r, T) => `<div class="rig${r.source === "game plan suggestion" ?
   <input data-k="bait" placeholder="Bait" value="${esc(r.bait || "")}" aria-label="Bait"><input data-k="color" placeholder="Color" value="${esc(r.color || "")}" aria-label="Color">
   <input data-k="weight" placeholder="Weight" value="${esc(r.weight || "")}" aria-label="Weight"><input data-k="notes" placeholder="Notes" value="${esc(r.notes || "")}" aria-label="Notes"></div></div></div>`;
 const luFilled = row => [...row.querySelectorAll("[data-k]")].some(i => i.value.trim());
+const luDraft = {};   // unsaved lineup edits by tournament id, so a re-render or a trip to another tab does not lose them
+const luKeep = box => { luDraft[box.id.slice(3)] = [...box.querySelectorAll(".rig")].map(r => ({sug: r.classList.contains("sug"), v: Object.fromEntries([...r.querySelectorAll("[data-k]")].map(i => [i.dataset.k, i.value]))})); };
+function luReopen() { for (const id of Object.keys(luDraft)) { const box = document.getElementById("lu-" + id); if (box && box.hidden) luOpen(id, box); } }
 async function luOpen(id, box) {
   box.hidden = false; box.innerHTML = '<p class="lede">Loading your rods…</p>';
   const d = await get("/api/lineup?tournament=" + encodeURIComponent(id)); box._tech = d.techniques;
   box.innerHTML = `<h3 style="font-size:19px;margin:14px 0 2px">My seven setups</h3><p class="lede" style="margin:0 0 6px">What is tied on each rod for this tournament. Yours to choose; the game plan can fill the empty rods as a starting point.</p>
     <div data-rows>${d.rows.map(r => tieRow(r, d.techniques)).join("")}</div>
     <div class="acts" style="margin-top:12px"><button class="btn" type="button" data-lusave="${esc(id)}">Save lineup</button><button class="btn ghost" type="button" data-lufill="${esc(id)}">Fill empty rods from the game plan</button><button class="btn ghost" type="button" data-luclear="1">Clear all</button> <span class="err" data-lumsg role="status"></span></div>`;
+  const dr = luDraft[id];
+  if (dr) { [...box.querySelectorAll(".rig")].forEach((r, i) => { r.classList.toggle("sug", dr[i].sug); r.querySelectorAll("[data-k]").forEach(el => el.value = dr[i].v[el.dataset.k] ?? ""); }); box.querySelector("[data-lumsg]").textContent = "Not saved yet."; }
 }
 async function luClick(e) {
   const open = e.target.closest("[data-lineup]"), save = e.target.closest("[data-lusave]"), fill = e.target.closest("[data-lufill]"), clear = e.target.closest("[data-luclear]");
@@ -1240,22 +1248,22 @@ async function luClick(e) {
   const say = (t, ok) => { if (msg) { msg.style.color = ok ? "var(--green)" : ""; msg.textContent = t; } };
   try {
     if (open) { if (box.hidden) await luOpen(open.dataset.lineup, box); else box.hidden = true; }
-    else if (clear) { box.querySelectorAll(".rig").forEach(r => { r.classList.remove("sug"); r.querySelectorAll("[data-k]").forEach(i => i.value = ""); }); say("Cleared. Save to keep it that way."); }
+    else if (clear) { box.querySelectorAll(".rig").forEach(r => { r.classList.remove("sug"); r.querySelectorAll("[data-k]").forEach(i => i.value = ""); }); luKeep(box); say("Cleared. Save to keep it that way."); }
     else if (fill) {
       say("Building the game plan…");
-      const d = await get("/api/lineup?suggest=1&tournament=" + encodeURIComponent(fill.dataset.lufill));
-      // Rods you already filled keep their place: the picks go on the empty rods, and a technique you already chose is skipped.
-      const rows = [...box.querySelectorAll(".rig")], taken = new Set(rows.filter(luFilled).map(r => r.querySelector("[data-k=technique]").value).filter(Boolean));
-      const picks = d.suggestion.filter(p => p.technique && !taken.has(p.technique)); let n = 0;
-      const put = (row, p) => { for (const k of ["technique", "bait", "color", "weight"]) row.querySelector(`[data-k=${k}]`).value = p[k] || ""; row.classList.add("sug"); n++; };
-      for (const p of [...picks]) { const row = rows.find(r => +r.dataset.slot === p.slot); if (row && !luFilled(row)) { put(row, p); picks.splice(picks.indexOf(p), 1); } }
-      for (const row of rows) { if (!picks.length) break; if (!luFilled(row)) put(row, picks.shift()); }
+      // Rods you already filled keep their place, and a technique you already chose is not offered again: the empty rods get the top picks left.
+      const rows = [...box.querySelectorAll(".rig")], full = rows.filter(luFilled), have = full.map(r => r.querySelector("[data-k=technique]").value).filter(Boolean);
+      const d = await get("/api/lineup?suggest=1&tournament=" + encodeURIComponent(fill.dataset.lufill) + "&filled=" + full.map(r => r.dataset.slot).join(",") + "&have=" + encodeURIComponent(have.join("|")));
+      let n = 0;
+      for (const p of d.suggestion) { const row = rows.find(r => +r.dataset.slot === p.slot); if (!p.technique || !row || luFilled(row)) continue;
+        for (const k of ["technique", "bait", "color", "weight"]) row.querySelector(`[data-k=${k}]`).value = p[k] || ""; row.classList.add("sug"); n++; }
+      luKeep(box);
       say(n ? `${n} rod${n > 1 ? "s" : ""} filled from the game plan. Change what you like, then save.` : "No empty rods to fill.", true);
     }
     else if (save) {
       const rows = [...box.querySelectorAll(".rig")].map(r => ({slot: +r.dataset.slot, ...Object.fromEntries([...r.querySelectorAll("[data-k]")].map(i => [i.dataset.k, i.value]))}));
       await post("/api/lineup", {tournament_id: +save.dataset.lusave, rows});
-      box.querySelectorAll(".rig.sug").forEach(r => r.classList.remove("sug"));
+      box.querySelectorAll(".rig.sug").forEach(r => r.classList.remove("sug")); delete luDraft[save.dataset.lusave];
       const n = rows.filter(r => ["technique", "bait", "color", "weight", "notes"].some(k => r[k].trim())).length, b = document.querySelector(`[data-lineup="${CSS.escape(save.dataset.lusave)}"]`);
       if (b) b.textContent = "My seven setups" + (n ? ` · ${n} of 7 set` : "");
       say("Saved. Save the phone page again to carry it with you.", true);
@@ -1263,7 +1271,8 @@ async function luClick(e) {
   } catch (x) { say(x.message); }
   return true;
 }
-$("#upOut").addEventListener("input", e => { const r = e.target.closest(".lu .rig"); if (r) { r.classList.remove("sug"); const m = r.closest(".lu").querySelector("[data-lumsg]"); if (m) m.textContent = ""; } });
+$("#upOut").addEventListener("input", e => { const r = e.target.closest(".lu .rig"); if (r) { r.classList.remove("sug"); luKeep(r.closest(".lu")); const m = r.closest(".lu").querySelector("[data-lumsg]"); if (m) m.textContent = "Not saved yet."; } });
+$("#upOut").addEventListener("change", e => { const r = e.target.closest(".lu .rig"); if (r) { r.classList.remove("sug"); luKeep(r.closest(".lu")); } }, true);
 
 loaders.tackle = async () => {
   await loadRods();
@@ -1298,10 +1307,18 @@ function dbReset(pre) {
 function dbFromPick() {
   const f = $("#dbForm"), t = dbData.to_debrief.find(x => String(x.id) === $("#dbPick").value);
   f.tournament_id.value = t ? t.id : ""; if (t) { f.date.value = t.date; f.name.value = t.name; f.boater_style.value = t.boater || ""; }
-  // Start "What you threw" from the lineup saved for this tournament, when nothing has been typed there yet.
-  const typed = [...document.querySelectorAll("#dbBaits [data-k=bait]")].some(i => i.value.trim()), L = ((t && t.lineup) || []).filter(r => r.bait || r.technique);
-  if (L.length && !typed) $("#dbBaits").innerHTML = L.map(r => dbBaitRow({bait: r.bait || r.technique, color: r.color, technique: r.technique})).join("");
+  // The lineup is a plan, not a record of what was thrown: it is only offered, and its rows stay marked until the user touches them.
+  document.querySelectorAll("#dbBaits .dbb[data-pre]").forEach(r => r.remove());
+  if (!document.querySelector("#dbBaits .dbb")) $("#dbBaits").innerHTML = dbBaitRow() + dbBaitRow() + dbBaitRow();
+  $("#dbLineup").hidden = !(t && (t.lineup || []).some(r => r.bait || r.technique)); $("#dbPreNote").hidden = true;
 }
+$("#dbLineup").addEventListener("click", () => {
+  const t = dbData.to_debrief.find(x => String(x.id) === $("#dbPick").value); if (!t) return;
+  document.querySelectorAll("#dbBaits .dbb").forEach(r => { if (r.dataset.pre || ![...r.querySelectorAll("[data-k]")].some(i => i.value.trim())) r.remove(); });
+  $("#dbBaits").insertAdjacentHTML("beforeend", t.lineup.filter(r => r.bait || r.technique).map(r => dbBaitRow({bait: r.bait, color: r.color, technique: r.technique}).replace('<div class="dbb">', '<div class="dbb" data-pre="1" title="From your lineup: not counted unless you change it">')).join(""));
+  $("#dbPreNote").hidden = false;
+});
+$("#dbBaits").addEventListener("input", e => { const r = e.target.closest(".dbb[data-pre]"); if (r) { r.removeAttribute("data-pre"); r.removeAttribute("title"); } });
 async function loadDebriefs(pre) {
   dbData = await get("/api/debriefs");
   $("#dbPick").innerHTML = `<option value="">${dbData.to_debrief.length ? "Pick one you added under Upcoming, or type it in below" : "Type it in below"}</option>` + dbData.to_debrief.map(t => `<option value="${esc(t.id)}">${esc(fmtDate(t.date))} · ${esc(t.name)}</option>`).join("");
@@ -1327,7 +1344,7 @@ $("#dlForm").addEventListener("submit", async e => {
 $("#dbForm").addEventListener("submit", async e => {
   e.preventDefault(); $("#dbErr").textContent = "";
   const body = Object.fromEntries(new FormData(e.target));
-  body.baits = [...document.querySelectorAll("#dbBaits .dbb")].map(r => Object.fromEntries([...r.querySelectorAll("[data-k]")].map(i => [i.dataset.k, i.value]))).filter(b => b.bait.trim());
+  body.baits = [...document.querySelectorAll("#dbBaits .dbb:not([data-pre])")].map(r => Object.fromEntries([...r.querySelectorAll("[data-k]")].map(i => [i.dataset.k, i.value]))).filter(b => b.bait.trim());
   try { await post("/api/debriefs", body); await loadDebriefs(); loadLog(); $("#dbTop").scrollIntoView(); } catch (x) { $("#dbErr").textContent = x.message; }
 });
 $("#dbList").addEventListener("click", async e => {
